@@ -1,0 +1,34 @@
+# CredX - Front Controller & Segurança Pública
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Forçar HTTPS em produção (descomentar se necessário quando SSL estiver ativo, ou controlar via config)
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    # RewriteCond %{HTTP_HOST} !^localhost [NC]
+    # RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+    # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # Bloquear arquivos ocultos (exceto .well-known)
+    RewriteCond %{REQUEST_URI} "!(^|/)\.well-known/([^./]+./?)+$" [NC]
+    RewriteCond %{SCRIPT_FILENAME} -d [OR]
+    RewriteCond %{SCRIPT_FILENAME} -f
+    RewriteRule "(^|/)\." - [F,L]
+
+    # Enviar tudo que não for arquivo/diretório estático real para index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+    <Files "service-worker.js">
+        Header set Service-Worker-Allowed "/"
+    </Files>
+</IfModule>
+
+Options -Indexes

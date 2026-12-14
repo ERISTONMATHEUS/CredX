@@ -1,0 +1,26 @@
+# CredX - Proteção na raiz para hospedagem compartilhada (Apache / ProFreeHost)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Bloquear acesso direto a diretórios internos sensíveis
+    RewriteRule ^(app|config|database|routes|storage|tests)(/|$) - [F,L,NC]
+
+    # Bloquear acesso a arquivos sensíveis na raiz
+    RewriteRule ^(README\.md|INSTALL\.md|\.env.*|composer\.(json|lock))$ - [F,L,NC]
+
+    # Se a requisição ainda não estiver em /public, redirecionar internamente para /public
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
+</IfModule>
+
+<FilesMatch "\.(sql|log|bak|ini|sh|md)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+Options -Indexes

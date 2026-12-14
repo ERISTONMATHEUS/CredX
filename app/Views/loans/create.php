@@ -1,0 +1,231 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h4 fw-bold mb-0">Novo Empréstimo &amp; Simulador Financeiro</h1>
+        <div class="text-muted small">Simule juros, parcelas e memória de cálculo antes de aprovar. Saldo em caixa: <strong class="text-success"><?= e(money_from_cents((int) $cashBalanceCents)) ?></strong></div>
+    </div>
+    <a href="<?= e(url('/loans')) ?>" class="btn btn-outline-secondary btn-sm">Voltar</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <div class="xp-card">
+            <div class="xp-card-header fw-bold">Dados da Operação</div>
+            <div class="xp-card-body">
+                <form method="post" action="<?= e(url('/loans/store')) ?>" id="loanForm" data-loading>
+                    <?= csrf_field() ?>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">1. Cliente *</label>
+                            <select name="client_id" class="form-select" required>
+                                <option value="">Selecione um cliente...</option>
+                                <?php foreach ($clients as $c): ?>
+                                    <option value="<?= (int) $c['id'] ?>" <?= ((int) old('client_id', $preClientId) === (int) $c['id']) ? 'selected' : '' ?>>
+                                        <?= e($c['full_name']) ?> (<?= e(format_cpf($c['cpf'])) ?>)<?= !empty($c['is_demo']) ? ' [DEMO]' : '' ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                            <?php if (empty($clients)): ?>
+                                <div class="form-text text-danger">Cadastre um cliente antes de criar um empréstimo. <a href="<?= e(url('/clients/create')) ?>">Cadastrar agora</a></div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Valor Solicitado (R$)</label>
+                            <input type="text" name="requested_amount" data-mask="money" class="form-control" value="<?= e(old('requested_amount', '1.000,00')) ?>">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Valor Aprovado (Principal R$) *</label>
+                            <input type="text" name="approved_amount" id="sim_principal" data-mask="money" class="form-control" value="<?= e(old('approved_amount', '1.000,00')) ?>" required>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Modalidade de Cálculo *</label>
+                            <select name="calculation_mode" id="sim_mode" class="form-select">
+                                <option value="price" <?= old('calculation_mode', 'price') === 'price' ? 'selected' : '' ?>>Tabela Price (Parcelas Fixas)</option>
+                                <option value="simple" <?= old('calculation_mode') === 'simple' ? 'selected' : '' ?>>Juros Simples</option>
+                                <option value="sac" <?= old('calculation_mode') === 'sac' ? 'selected' : '' ?>>Sistema SAC (Decrescente)</option>
+                                <option value="custom" <?= old('calculation_mode') === 'custom' ? 'selected' : '' ?>>Cálculo Personalizado</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Taxa de Juros (% por período) *</label>
+                            <input type="number" step="0.0001" min="0" name="interest_rate" id="sim_rate" class="form-control" value="<?= e(old('interest_rate', '5.00')) ?>" required>
+                        </div>
+
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Qtd. Parcelas *</label>
+                            <input type="number" min="1" max="360" name="installments_count" id="sim_count" class="form-control" value="<?= e(old('installments_count', '6')) ?>" required>
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Periodicidade</label>
+                            <select name="periodicity" id="sim_periodicity" class="form-select">
+                                <option value="monthly" <?= old('periodicity', 'monthly') === 'monthly' ? 'selected' : '' ?>>Mensal</option>
+                                <option value="biweekly" <?= old('periodicity') === 'biweekly' ? 'selected' : '' ?>>Quinzenal (15d)</option>
+                                <option value="weekly" <?= old('periodicity') === 'weekly' ? 'selected' : '' ?>>Semanal (7d)</option>
+                                <option value="custom" <?= old('periodicity') === 'custom' ? 'selected' : '' ?>>Personalizada</option>
+                            </select>
+                        </div>
+                        <div class="col-4" id="customDaysWrap" style="display:none;">
+                            <label class="form-label small fw-semibold">Dias / período</label>
+                            <input type="number" min="1" name="custom_days" id="sim_custom_days" class="form-control" value="<?= e(old('custom_days', '30')) ?>">
+                        </div>
+
+                        <div class="col-12" id="customInstallmentWrap" style="display:none;">
+                            <label class="form-label small fw-semibold">Valor Fixo da Parcela Negociada (opcional no modo personalizado)</label>
+                            <input type="text" name="custom_installment" id="sim_custom_installment" data-mask="money" class="form-control" value="<?= e(old('custom_installment', '')) ?>" placeholder="Ex: 220,00 (deixe vazio para taxa total fixa)">
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Data da Contratação</label>
+                            <input type="date" name="contract_date" class="form-control" value="<?= e(old('contract_date', date('Y-m-d'))) ?>" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Data da 1ª Parcela</label>
+                            <input type="date" name="first_due_date" id="sim_first_due" class="form-control" value="<?= e(old('first_due_date', date('Y-m-d', strtotime('+1 month')))) ?>" required>
+                        </div>
+
+                        <div class="col-12"><hr class="my-1"><span class="small fw-bold text-primary text-uppercase">Encargos e Regras Contratuais (Configuráveis)</span></div>
+
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Multa Atraso (%)</label>
+                            <input type="number" step="0.0001" min="0" name="late_fee_rate" class="form-control" value="<?= e(old('late_fee_rate', $settings['default_late_fee_rate'] ?? '0.00')) ?>">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Mora ao Dia (%)</label>
+                            <input type="number" step="0.0001" min="0" name="daily_late_interest_rate" class="form-control" value="<?= e(old('daily_late_interest_rate', $settings['default_daily_mora_rate'] ?? '0.00')) ?>">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label small fw-semibold">Desc. Quitação (%)</label>
+                            <input type="number" step="0.0001" min="0" max="100" name="early_payoff_discount_rate" class="form-control" value="<?= e(old('early_payoff_discount_rate', $settings['default_early_payoff_discount_rate'] ?? '0.00')) ?>">
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Ordem de Abatimento nos Pagamentos</label>
+                            <select name="payment_allocation_order" class="form-select">
+                                <option value="fine_mora_interest_principal" selected>Multa → Mora → Juros → Principal</option>
+                                <option value="interest_fine_mora_principal">Juros → Multa → Mora → Principal</option>
+                                <option value="principal_first">Principal → Juros → Multa → Mora</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold">Observações</label>
+                            <textarea name="notes" rows="2" class="form-control"><?= e(old('notes')) ?></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="approve_now" value="1" id="approveNow" checked>
+                                <label class="form-check-label small fw-semibold" for="approveNow">
+                                    Aprovar operação e gerar parcelas imediatamente (a liberação do dinheiro continuará exigindo formalização prévia)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 d-flex flex-wrap gap-2">
+                        <button type="button" id="btnSimulate" class="btn btn-outline-primary">
+                            <i class="bi bi-calculator me-1"></i>Simular Cronograma
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2-circle me-1"></i>Salvar Operação
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Resultado da Simulação -->
+    <div class="col-12 col-lg-6">
+        <div class="xp-card h-100">
+            <div class="xp-card-header">
+                <span class="fw-bold"><i class="bi bi-table me-2 text-primary"></i>Simulação e Memória de Cálculo</span>
+            </div>
+            <div class="xp-card-body" id="simResultBody">
+                <div class="xp-empty-state">
+                    <i class="bi bi-calculator"></i>
+                    Clique em <strong>Simular Cronograma</strong> para visualizar juros, valor total e cada parcela antes de salvar.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php
+$simUrl = json_encode(url('/api/loans/simulate'));
+$extraScripts = <<<HTML
+<script>
+(() => {
+    const simUrl = {$simUrl};
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const modeSel = document.getElementById('sim_mode');
+    const perSel = document.getElementById('sim_periodicity');
+    const customDaysWrap = document.getElementById('customDaysWrap');
+    const customInstWrap = document.getElementById('customInstallmentWrap');
+
+    const toggleFields = () => {
+        customDaysWrap.style.display = perSel.value === 'custom' ? 'block' : 'none';
+        customInstWrap.style.display = modeSel.value === 'custom' ? 'block' : 'none';
+    };
+    modeSel.addEventListener('change', toggleFields);
+    perSel.addEventListener('change', toggleFields);
+    toggleFields();
+
+    const runSim = async () => {
+        const body = document.getElementById('simResultBody');
+        body.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div><div class="small text-muted mt-2">Calculando cronograma...</div></div>';
+        const fd = new FormData();
+        fd.append('_csrf_token', csrf);
+        fd.append('principal', document.getElementById('sim_principal').value);
+        fd.append('interest_rate', document.getElementById('sim_rate').value);
+        fd.append('calculation_mode', modeSel.value);
+        fd.append('installments_count', document.getElementById('sim_count').value);
+        fd.append('periodicity', perSel.value);
+        fd.append('custom_days', document.getElementById('sim_custom_days').value);
+        fd.append('first_due_date', document.getElementById('sim_first_due').value);
+        fd.append('custom_installment', document.getElementById('sim_custom_installment').value);
+
+        try {
+            const resp = await fetch(simUrl, { method: 'POST', body: fd, headers: { 'Accept': 'application/json' } });
+            const json = await resp.json();
+            if (!json.ok) {
+                body.innerHTML = '<div class="alert alert-danger mb-0">' + (json.error || 'Erro ao simular.') + '</div>';
+                return;
+            }
+            const s = json.simulation;
+            let rowsHtml = '';
+            s.installments.forEach((r) => {
+                rowsHtml += '<tr>' +
+                    '<td>' + r.installment_number + '</td>' +
+                    '<td>' + r.due_date_br + '</td>' +
+                    '<td>' + r.principal_br + '</td>' +
+                    '<td>' + r.interest_br + '</td>' +
+                    '<td class="fw-bold">' + r.amount_br + '</td>' +
+                    '<td class="text-muted">' + r.balance_after_br + '</td>' +
+                    '</tr>';
+            });
+
+            body.innerHTML =
+                '<div class="row g-2 mb-3">' +
+                    '<div class="col-4"><div class="p-2 bg-light rounded border text-center"><div class="small text-muted">Principal</div><div class="fw-bold">' + s.formatted.principal + '</div></div></div>' +
+                    '<div class="col-4"><div class="p-2 bg-light rounded border text-center"><div class="small text-muted">Juros Totais</div><div class="fw-bold text-primary">' + s.formatted.total_interest + '</div></div></div>' +
+                    '<div class="col-4"><div class="p-2 bg-light rounded border text-center"><div class="small text-muted">Total Final</div><div class="fw-bold text-success">' + s.formatted.total_amount + '</div></div></div>' +
+                '</div>' +
+                '<div class="alert alert-light border small mb-3"><strong>Fórmula:</strong> ' + (s.memory.formula || '') + '<br><strong>Arredondamento:</strong> ' + (s.memory.rounding_rule || '') + '</div>' +
+                '<div class="table-responsive" style="max-height:420px;">' +
+                    '<table class="table table-sm table-striped small mb-0">' +
+                        '<thead><tr><th>#</th><th>Venc.</th><th>Principal</th><th>Juros</th><th>Parcela</th><th>Saldo</th></tr></thead>' +
+                        '<tbody>' + rowsHtml + '</tbody>' +
+                    '</table>' +
+                '</div>';
+        } catch (err) {
+            body.innerHTML = '<div class="alert alert-danger mb-0">Falha de comunicação com o servidor.</div>';
+        }
+    };
+
+    document.getElementById('btnSimulate').addEventListener('click', runSim);
+})();
+</script>
+HTML;
+?>
