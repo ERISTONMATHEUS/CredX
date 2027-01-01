@@ -1,10 +1,10 @@
 <?php $tab = 'charges'; $canWrite = (current_user()['role'] ?? '') !== 'viewer'; ?>
 <h1 class="h4 fw-bold mb-1">Cobranças</h1>
-<p class="text-muted small">Para criar uma cobrança, abra a parcela e toque em “Gerar cobrança”. No PagBank, use o código CRX como nome do produto do link.</p>
+<p class="text-muted small">Para criar uma cobrança, abra a parcela e toque em “Gerar cobrança”. No PagBank, use o número do contrato (CRX) como nome do produto do link, com o valor da parcela.</p>
 <?php require __DIR__ . '/_tabs.php'; ?>
 
 <form method="get" action="<?= e(url('/charges')) ?>" class="input-group mb-3" style="max-width: 460px;">
-    <input type="search" name="q" class="form-control" value="<?= e($search) ?>" placeholder="Código CRX, cliente ou contrato" aria-label="Buscar cobrança">
+    <input type="search" name="q" class="form-control" value="<?= e($search) ?>" placeholder="Contrato (CRX) ou cliente" aria-label="Buscar cobrança">
     <button class="btn btn-outline-primary">Buscar</button>
 </form>
 
@@ -27,7 +27,7 @@
                 <strong class="fs-5 user-select-all"><?= e($c['charge_code']) ?></strong>
                 <span class="badge bg-<?= e($color) ?> ms-1"><?= e($label) ?></span>
                 <div><?= e($c['client_name']) ?></div>
-                <a class="small" href="<?= e(url('/installments/' . $c['installment_id'])) ?>"><?= e($c['loan_code']) ?> — parcela <?= (int) $c['installment_number'] ?>/<?= (int) $c['installments_count'] ?></a>
+                <a class="small" href="<?= e(url('/installments/' . $c['installment_id'])) ?>">Parcela <?= (int) $c['installment_number'] ?>/<?= (int) $c['installments_count'] ?></a>
             </div>
             <div class="text-sm-end">
                 <div class="fw-bold fs-5"><?= e(money_from_cents((int) $c['expected_amount_cents'])) ?></div>

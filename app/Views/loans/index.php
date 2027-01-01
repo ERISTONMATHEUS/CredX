@@ -11,7 +11,7 @@
         <form method="get" action="<?= e(url('/loans')) ?>" class="row g-2 align-items-end">
             <div class="col-12 col-md-6">
                 <label class="form-label small fw-semibold">Buscar por Código, Cliente ou CPF</label>
-                <input type="text" name="q" class="form-control" value="<?= e($search) ?>" placeholder="EMP-..., nome ou CPF">
+                <input type="text" name="q" class="form-control" value="<?= e($search) ?>" placeholder="CRX-..., nome ou CPF">
             </div>
             <div class="col-12 col-md-4">
                 <label class="form-label small fw-semibold">Situação</label>

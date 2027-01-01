@@ -21,7 +21,7 @@ final class ChargeController extends BaseController
     {
         $installmentId = (int) ($_POST['installment_id'] ?? 0);
         $this->run(static fn () => ChargeService::create($installmentId, (int) current_user_id()),
-            'Cobrança criada. No PagBank, use o código CRX como nome do produto do link.', '/charges', '/installments/' . $installmentId);
+            'Cobrança criada. No PagBank, use o número do contrato (CRX) como nome do produto do link.', '/charges', '/installments/' . $installmentId);
     }
 
     public function link(string $id): void

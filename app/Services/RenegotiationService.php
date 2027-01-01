@@ -138,7 +138,7 @@ final class RenegotiationService
                 'first_due_date'     => $newFirstDueDate,
             ]);
 
-            $newLoanCode = 'EMP-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(3)));
+            $newLoanCode = 'TMP-' . bin2hex(random_bytes(8)); // trocado pelo número definitivo assim que o ID existir
             $now = date('Y-m-d H:i:s');
 
             // Cria o novo contrato vinculado ao contrato original (parent_loan_id)
@@ -185,6 +185,7 @@ final class RenegotiationService
                 'created_by'  => $actorId,
             ]);
             $newLoanId = (int) $pdo->lastInsertId();
+            $newLoanCode = \App\Models\LoanModel::assignContractNumber($pdo, $newLoanId, date('Y-m-d'));
 
             // Insere novas parcelas
             $insInst = $pdo->prepare(

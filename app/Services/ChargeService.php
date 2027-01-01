@@ -8,14 +8,14 @@ use InvalidArgumentException;
 use PDO;
 use RuntimeException;
 
-/** Cobranças com identificador único CRX, usadas na descrição/referência do link de pagamento. */
+/** Cobrança de uma parcela. O código é o número do contrato (CRX-AAAAMM-DD-ID), usado como nome do produto no PagBank. */
 final class ChargeService
 {
     public static function create(int $installmentId, int $userId): int
     {
         return Database::transaction(static function (PDO $pdo) use ($installmentId, $userId): int {
             $stmt = $pdo->prepare(
-                'SELECT i.*, l.status AS loan_status, l.late_fee_rate, l.daily_late_interest_rate
+                'SELECT i.*, l.loan_code, l.status AS loan_status, l.late_fee_rate, l.daily_late_interest_rate
                  FROM loan_installments i INNER JOIN loans l ON l.id = i.loan_id WHERE i.id = :id FOR UPDATE'
             );
             $stmt->execute(['id' => $installmentId]);
@@ -25,16 +25,15 @@ final class ChargeService
             }
             $open = $pdo->prepare("SELECT charge_code FROM charges WHERE installment_id = :id AND status = 'pending' LIMIT 1");
             $open->execute(['id' => $installmentId]);
-            if ($code = $open->fetchColumn()) {
-                throw new RuntimeException("Esta parcela já tem a cobrança {$code} em aberto.");
+            if ($open->fetchColumn()) {
+                throw new RuntimeException('Esta parcela já tem uma cobrança em aberto.');
             }
             $due = (int) FinancialCalculatorService::calculateInstallmentCharges($inst, $inst)['total_updated_due_cents'];
-            $pdo->prepare('INSERT INTO charges (installment_id, expected_amount_cents, created_by) VALUES (:i, :a, :u)')
-                ->execute(['i' => $installmentId, 'a' => $due, 'u' => $userId]);
+            $code = (string) $inst['loan_code'];
+            $pdo->prepare('INSERT INTO charges (charge_code, installment_id, expected_amount_cents, created_by) VALUES (:c, :i, :a, :u)')
+                ->execute(['c' => $code, 'i' => $installmentId, 'a' => $due, 'u' => $userId]);
             $id = (int) $pdo->lastInsertId();
-            $code = sprintf('CRX-%06d', $id);
-            $pdo->prepare('UPDATE charges SET charge_code = :c WHERE id = :id')->execute(['c' => $code, 'id' => $id]);
-            AuditService::log('charge_created', 'charge', $id, "Cobrança {$code} de " . money_from_cents($due), null, ['installment_id' => $installmentId], $userId);
+            AuditService::log('charge_created', 'charge', $id, "Cobrança {$code}, parcela {$inst['installment_number']}, de " . money_from_cents($due), null, ['installment_id' => $installmentId], $userId);
             return $id;
         });
     }

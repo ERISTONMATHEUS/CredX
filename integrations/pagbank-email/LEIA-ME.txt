@@ -15,7 +15,8 @@ Use, mesmo assim, um Gmail só para esses avisos: o Google pede acesso à caixa 
    Instalação nova: já está incluído.
    CredX já em uso: faça backup e importe, em ordem, só o que ainda não importou:
      - ainda sem o módulo Cobranças: 003_pagbank_email_reader.sql e depois 004_pagbank_notification_states.sql
-     - já com o módulo Cobranças: somente 004_pagbank_notification_states.sql
+     - já com o módulo Cobranças: 004_pagbank_notification_states.sql
+     - em todos os casos, por último: 005_contract_number_crx.sql
    Os arquivos ficam em database/migrations. Cada um é importado uma única vez.
 
 2. APPS SCRIPT
@@ -52,13 +53,15 @@ Use, mesmo assim, um Gmail só para esses avisos: o Google pede acesso à caixa 
    Roda mesmo com o CredX fechado.
 
 USO DIÁRIO
-   1. Abra a parcela e clique em Gerar cobrança. Anote o código, por exemplo CRX-000125.
-   2. No PagBank, crie o link usando CRX-000125 como NOME DO PRODUTO, com o mesmo valor.
+   1. Abra a parcela e clique em Gerar cobrança. O código é o número do contrato,
+      no formato CRX-AAAAMM-DD-ID. Exemplo: CRX-202701-01-00001.
+   2. No PagBank, crie o link usando esse número como NOME DO PRODUTO, com o valor da parcela.
    3. Depois do pagamento, confira a notificação no CredX e confirme.
 
 SITUAÇÕES
    Aguardando confirmação    tudo confere; falta o administrador confirmar
-   Aguardando identificação  não há cobrança correspondente; informe o CRX manualmente
+   Aguardando identificação  produto sem o número, ou contrato com mais de uma parcela em cobrança;
+                             escolha a parcela na lista
    Divergência               valor diferente, pagamento em dobro ou cobrança fechada
    Duplicado                 a transação já foi registrada
    Ignorado                  remetente não autorizado, status não aprovado ou rejeitado por você

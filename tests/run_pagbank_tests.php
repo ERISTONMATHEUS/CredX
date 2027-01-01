@@ -93,6 +93,17 @@ foreach ([
 }
 $eq('DKIM pass, SPF pass, DMARC pass', V::authSummary($auth), 'Resumo de autenticação');
 
+// 4b. Número do contrato CRX-AAAAMM-DD-ID
+$code = static fn (string $p) => $vary(str_replace('CRX-000125', $p, $t))['crx_code'];
+foreach (['CRX-202701-01-00001', 'crx 202701 01 00001', 'CRX2027010100001', 'CRX – 202701–01–00001', 'CRX-202701-01-00001 Parcela 2 de 6'] as $p) {
+    $eq('CRX-202701-01-00001', $code($p), "Contrato: {$p}");
+}
+foreach (['CRX-202701-01', 'CRX-202701-1-00001', 'CRX-202701-01-0001', 'CRX-202701-01-00001 CRX-202701-01-00002', 'CRX-202701'.'-01-123456789'] as $p) {
+    $eq(null, $code($p), "Recusa: {$p}");
+}
+$eq('CRX-202701-01-00001', \App\Models\LoanModel::contractNumber(1, '2027-01-01'), 'Geração do número');
+$eq('CRX-202612-28-123456', \App\Models\LoanModel::contractNumber(123456, '2026-12-28'), 'ID acima de 5 dígitos não é cortado');
+
 // 5. Estados
 $parsed = P::parse($sample) + ['auth_results' => $auth];
 $charge = ['matched_by' => 'crx', 'charge_code' => 'CRX-000125', 'client_name' => 'X', 'status' => 'pending', 'loan_status' => 'active', 'installment_status' => 'pending', 'expected_amount_cents' => 15000, 'due_on_payment_cents' => 15000];

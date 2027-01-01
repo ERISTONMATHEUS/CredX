@@ -49,7 +49,7 @@ final class ContractService
         $verStmt->execute(['id' => $loanId]);
         $version = ((int) $verStmt->fetchColumn()) + 1;
 
-        $contractCode = 'CTR-' . $loan['loan_code'] . '-V' . $version;
+        $contractCode = $loan['loan_code'] . ($version > 1 ? '-V' . $version : '');
         $title = 'Instrumento Particular de Confissão de Dívida e Empréstimo — ' . $loan['loan_code'];
         $renderedHtml = self::buildContractHtml($loan, $installments, $clauses, $settings, $contractCode, $version);
 

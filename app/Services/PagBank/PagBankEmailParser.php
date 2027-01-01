@@ -157,8 +157,15 @@ final class PagBankEmailParser
     /** @return array<int, string> */
     private static function crxCodes(string $text): array
     {
-        preg_match_all('/(?<![\p{L}\p{N}])CRX\s?[-–—]?\s?(\d{6,10})(?!\d)/iu', $text, $m);
-        return array_values(array_unique(array_map(static fn (string $d): string => sprintf('CRX-%06d', (int) $d), $m[1])));
+        $sep = '\s?[-–—]?\s?';
+        // Número do contrato: CRX-AAAAMM-DD-ID
+        $contract = "/(?<![\p{L}\p{N}])CRX{$sep}(\d{6}){$sep}(\d{2}){$sep}(\d{5,8})(?!\d)/iu";
+        preg_match_all($contract, $text, $m, PREG_SET_ORDER);
+        $codes = array_map(static fn (array $c): string => "CRX-{$c[1]}-{$c[2]}-{$c[3]}", $m);
+        // Cobranças criadas antes da versão 1.3.0: CRX-000125
+        preg_match_all('/(?<![\p{L}\p{N}])CRX\s?[-–—]?\s?(\d{6,10})(?!\d|\s?[-–—]\s?\d)/iu', preg_replace($contract, ' ', $text) ?? '', $old);
+        $codes = array_merge($codes, array_map(static fn (string $d): string => sprintf('CRX-%06d', (int) $d), $old[1]));
+        return array_values(array_unique($codes));
     }
 
     private static function status(?string $text): string

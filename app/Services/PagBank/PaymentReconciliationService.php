@@ -116,25 +116,26 @@ final class PaymentReconciliationService
     }
 
     /** Análise manual: associa o identificador PagBank da notificação a uma cobrança em aberto e avalia de novo. */
-    public static function associate(int $id, string $crxCode, int $userId): string
+    public static function associate(int $id, int $chargeId, int $userId): string
     {
-        $digits = preg_match('/^\s*(?:CRX\s*-?\s*)?(\d{1,10})\s*$/i', $crxCode, $m) ? (int) $m[1] : 0;
-        $code = sprintf('CRX-%06d', $digits);
         try {
-            return Database::transaction(static function (PDO $pdo) use ($id, $code, $userId): string {
+            return Database::transaction(static function (PDO $pdo) use ($id, $chargeId, $userId): string {
                 $review = self::review($id, true);
                 if (!$review || $review['closed'] || $review['notification']['status'] !== 'AGUARDANDO_IDENTIFICACAO') {
                     throw new RuntimeException('Esta notificação não está aguardando identificação.');
                 }
-                if (($review['extracted']['crx_code'] ?? null) !== null) {
-                    throw new RuntimeException('O e-mail já traz um código CRX. Crie ou corrija essa cobrança em vez de associar outra.');
+                // Se o e-mail traz o número do contrato, só valem as cobranças desse contrato
+                $options = array_column(ChargeMatcher::openCharges($review['extracted']['crx_code'] ?? null), null, 'id');
+                if (!isset($options[$chargeId])) {
+                    throw new RuntimeException('Escolha uma cobrança em aberto da lista.');
                 }
-                $stmt = $pdo->prepare("UPDATE charges SET pagbank_identifier = :i WHERE charge_code = :c AND status = 'pending'");
-                $stmt->execute(['i' => $review['extracted']['pagbank_identifier'], 'c' => $code]);
+                $code = $options[$chargeId]['charge_code'] . ', parcela ' . $options[$chargeId]['installment_number'];
+                $stmt = $pdo->prepare("UPDATE charges SET pagbank_identifier = :i WHERE id = :c AND status = 'pending' AND pagbank_identifier IS NULL");
+                $stmt->execute(['i' => $review['extracted']['pagbank_identifier'], 'c' => $chargeId]);
                 if ($stmt->rowCount() !== 1) {
-                    throw new RuntimeException("Não há cobrança em aberto com o código {$code}.");
+                    throw new RuntimeException('Esta cobrança acabou de ser paga, cancelada ou associada.');
                 }
-                AuditService::log('pagbank_charge_associated', 'charge', $code, "Notificação #{$id} associada manualmente a {$code}", null, ['notification_id' => $id], $userId);
+                AuditService::log('pagbank_charge_associated', 'charge', $chargeId, "Notificação #{$id} associada manualmente a {$code}", null, ['notification_id' => $id], $userId);
                 return PagBankEmailReader::reassess($id);
             });
         } catch (PDOException $e) {

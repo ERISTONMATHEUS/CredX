@@ -34,9 +34,14 @@ final class PaymentNotificationValidator
         $add('transaction', 'Transação identificada', $hasId, true, $hasId ? (string) $n['external_id'] : 'Faltam o Código ou o Identificador do PagBank');
         $unused = $add('unused', 'Transação ainda não utilizada', !$transactionUsed, true, $transactionUsed ? 'Já registrada em outra notificação ou pagamento' : 'Sem registro anterior');
 
-        $how = $charge === null ? '' : ($charge['matched_by'] === 'crx' ? 'pelo código ' : 'pela associação manual com ') . $charge['charge_code'];
+        $how = $charge === null ? '' : ($charge['matched_by'] === 'crx' ? 'pelo código ' : 'pela associação manual com ') . $charge['charge_code']
+            . (isset($charge['installment_number']) ? ', parcela ' . (int) $charge['installment_number'] : '');
         $add('charge', 'Cobrança localizada', $charge !== null, true, $charge ? $charge['client_name'] . ', ' . $how
-            : (($n['crx_code'] ?? null) ? $n['crx_code'] . ' não existe no CredX' : 'O produto não traz um código CRX'));
+            : match (true) {
+                empty($n['crx_code'])           => 'O produto não traz o número do contrato (CRX)',
+                ($n['open_charges'] ?? 0) > 1   => "O contrato {$n['crx_code']} tem {$n['open_charges']} cobranças em aberto. Escolha a parcela",
+                default                         => "Nenhuma cobrança do contrato {$n['crx_code']} no CredX",
+            });
 
         $amount = isset($n['amount_cents']) ? (int) $n['amount_cents'] : null;
         $amountOk = $add('amount', 'Valor bruto identificado', $amount !== null && $amount > 0, true, $amount !== null ? money_from_cents($amount) : 'Valor ausente ou contraditório');
@@ -48,7 +53,7 @@ final class PaymentNotificationValidator
                 && !in_array($charge['installment_status'], ['paid', 'renegotiated', 'cancelled'], true);
             $openDetail = match (true) {
                 $open                           => 'Em aberto',
-                $charge['status'] === 'paid'    => 'Cobrança já quitada: possível pagamento em dobro',
+                $charge['status'] === 'paid'    => 'Cobrança já quitada: pagamento em dobro, ou falta gerar a cobrança da próxima parcela',
                 $charge['status'] === 'cancelled' => 'Cobrança cancelada',
                 default                         => 'A parcela não aceita recebimentos (já quitada, renegociada ou cancelada)',
             };

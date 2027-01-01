@@ -10,20 +10,36 @@ use App\Services\FinancialCalculatorService;
 final class ChargeMatcher
 {
     /**
-     * Procura pelo código CRX do produto e, na falta dele, pelo identificador PagBank já associado à cobrança.
+     * Procura pela associação manual e, na falta dela, pelo número do contrato informado no produto.
+     * Havendo mais de uma parcela com cobrança em aberto no contrato, não escolhe: devolve null para análise manual.
      * Nome do pagador e valor nunca são usados para localizar.
      *
      * @return array<string, mixed>|null
      */
-    public static function find(?string $crxCode, ?string $identifier, string $paymentDate, bool $lock = false): ?array
+    public static function find(?string $crxCode, ?string $identifier, string $paymentDate, bool $lock = false, ?int $chargeId = null): ?array
     {
-        if ($crxCode === null && $identifier === null) {
-            return null;
-        }
-        [$column, $value, $matchedBy] = $crxCode !== null ? ['charge_code', $crxCode, 'crx'] : ['pagbank_identifier', $identifier, 'identifier'];
         $pdo = Database::getConnection();
-        if ($lock) {
-            $pdo->prepare("SELECT id FROM charges WHERE {$column} = :v FOR UPDATE")->execute(['v' => $value]);
+        $matchedBy = 'crx';
+        if ($chargeId === null && $identifier !== null) {
+            $stmt = $pdo->prepare('SELECT id FROM charges WHERE pagbank_identifier = :i AND (:c1 IS NULL OR charge_code = :c2)' . ($lock ? ' FOR UPDATE' : ''));
+            $stmt->execute(['i' => $identifier, 'c1' => $crxCode, 'c2' => $crxCode]);
+            if ($found = $stmt->fetchColumn()) {
+                $chargeId = (int) $found;
+                $matchedBy = 'identifier';
+            }
+        }
+        if ($chargeId === null && $crxCode !== null) {
+            $stmt = $pdo->prepare("SELECT id, status, pagbank_identifier FROM charges WHERE charge_code = :c ORDER BY (status = 'pending') DESC, id DESC" . ($lock ? ' FOR UPDATE' : ''));
+            $stmt->execute(['c' => $crxCode]);
+            $all = $stmt->fetchAll();
+            $open = array_values(array_filter($all, static fn (array $c): bool => $c['status'] === 'pending' && $c['pagbank_identifier'] === null));
+            if (count($open) > 1) {
+                return null;
+            }
+            $chargeId = isset($open[0]) ? (int) $open[0]['id'] : (isset($all[0]) ? (int) $all[0]['id'] : null);
+        }
+        if ($chargeId === null) {
+            return null;
         }
         $stmt = $pdo->prepare(
             "SELECT ch.id AS charge_id, ch.charge_code, ch.expected_amount_cents, ch.payment_link, ch.status,
@@ -34,9 +50,9 @@ final class ChargeMatcher
              INNER JOIN loan_installments i ON i.id = ch.installment_id
              INNER JOIN loans l ON l.id = i.loan_id
              INNER JOIN clients c ON c.id = l.client_id
-             WHERE ch.{$column} = :v"
+             WHERE ch.id = :v"
         );
-        $stmt->execute(['v' => $value]);
+        $stmt->execute(['v' => $chargeId]);
         $row = $stmt->fetch();
         if (!$row) {
             return null;
@@ -49,6 +65,26 @@ final class ChargeMatcher
         $row['status'] = $row['charge_status'];
         $row['matched_by'] = $matchedBy;
         return $row;
+    }
+
+    /**
+     * Cobranças em aberto para a escolha manual: as do contrato informado ou, sem número, todas.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function openCharges(?string $crxCode): array
+    {
+        $stmt = Database::getConnection()->prepare(
+            "SELECT ch.id, ch.charge_code, ch.expected_amount_cents, i.installment_number, i.due_date, l.installments_count, c.full_name AS client_name
+             FROM charges ch
+             INNER JOIN loan_installments i ON i.id = ch.installment_id
+             INNER JOIN loans l ON l.id = i.loan_id
+             INNER JOIN clients c ON c.id = l.client_id
+             WHERE ch.status = 'pending' AND ch.pagbank_identifier IS NULL AND (:c1 IS NULL OR ch.charge_code = :c2)
+             ORDER BY c.full_name, ch.charge_code, i.installment_number LIMIT 300"
+        );
+        $stmt->execute(['c1' => $crxCode, 'c2' => $crxCode]);
+        return $stmt->fetchAll();
     }
 
     /**

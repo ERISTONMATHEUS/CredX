@@ -102,7 +102,7 @@
                 <div style="min-width: 0;">
                     <div class="fw-semibold text-truncate"><?= e($n['subject'] ?: '(sem assunto)') ?></div>
                     <div class="small text-muted text-truncate"><?= e($n['sender_email'] ?: 'Remetente ausente') ?></div>
-                    <div class="small"><?= e($n['crx_code'] ?? 'Sem código CRX') ?><?= $n['client_name'] ? ' — ' . e($n['client_name']) : '' ?></div>
+                    <div class="small"><?= e($n['crx_code'] ?? 'Sem número de contrato') ?><?= $n['client_name'] ? ' — ' . e($n['client_name']) : '' ?></div>
                 </div>
                 <div class="text-end flex-shrink-0">
                     <div class="fw-bold"><?= $n['amount_cents'] !== null ? e(money_from_cents((int) $n['amount_cents'])) : '—' ?></div>

@@ -127,7 +127,7 @@ final class LoanModel
             ]);
             $simId = (int) $pdo->lastInsertId();
 
-            $loanCode = 'EMP-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(3)));
+            $loanCode = 'TMP-' . bin2hex(random_bytes(8)); // trocado pelo número definitivo assim que o ID existir
             $initialStatus = !empty($data['approve_now']) ? 'approved' : 'draft';
 
             $ins = $pdo->prepare(
@@ -167,6 +167,7 @@ final class LoanModel
                 'uid'         => $actorId,
             ]);
             $loanId = (int) $pdo->lastInsertId();
+            $loanCode = self::assignContractNumber($pdo, $loanId, (string) $data['contract_date']);
 
             // Se já foi aprovado na criação, gera as parcelas imediatamente
             if ($initialStatus === 'approved') {
@@ -185,6 +186,19 @@ final class LoanModel
 
             return $loanId;
         });
+    }
+
+    /** Número do contrato: CRX-AAAAMM-DD-ID, com a data do contrato e o ID em 5 dígitos. */
+    public static function contractNumber(int $loanId, string $contractDate): string
+    {
+        return sprintf('CRX-%s-%05d', (new \DateTimeImmutable($contractDate))->format('Ym-d'), $loanId);
+    }
+
+    public static function assignContractNumber(PDO $pdo, int $loanId, string $contractDate): string
+    {
+        $code = self::contractNumber($loanId, $contractDate);
+        $pdo->prepare('UPDATE loans SET loan_code = :c WHERE id = :id')->execute(['c' => $code, 'id' => $loanId]);
+        return $code;
     }
 
     public static function approve(int $loanId): void

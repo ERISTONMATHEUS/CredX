@@ -265,11 +265,13 @@ final class PagBankEmailReader
     public static function evaluate(array $parsed, array $row, bool $lock = false): array
     {
         $receivedAt = (string) $row['received_at'];
-        $charge = ChargeMatcher::find($parsed['crx_code'] ?? null, $parsed['pagbank_identifier'] ?? null, $receivedAt, $lock);
+        $charge = ChargeMatcher::find($parsed['crx_code'] ?? null, $parsed['pagbank_identifier'] ?? null, $receivedAt, $lock,
+            ($row['status'] ?? '') === 'CONCILIADO' && !empty($row['charge_id']) ? (int) $row['charge_id'] : null);
+        $several = $charge === null && !empty($parsed['crx_code']) ? count(ChargeMatcher::openCharges($parsed['crx_code'])) : 0;
         $used = ChargeMatcher::transactionUsed($parsed['external_id'] ?? null, $parsed['pagbank_identifier'] ?? null, (int) $row['id']);
         return [
             'charge'     => $charge,
-            'validation' => PaymentNotificationValidator::validate($parsed + ['auth_results' => (string) $row['auth_results']], $charge, $used),
+            'validation' => PaymentNotificationValidator::validate($parsed + ['auth_results' => (string) $row['auth_results'], 'open_charges' => $several], $charge, $used),
         ];
     }
 

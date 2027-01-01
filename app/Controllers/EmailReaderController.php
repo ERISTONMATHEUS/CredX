@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Helpers\Database;
+use App\Services\PagBank\ChargeMatcher;
 use App\Services\PagBank\EmailProcessingLog;
 use App\Services\PagBank\PagBankEmailReader;
 use App\Services\PagBank\PaymentReconciliationService;
@@ -76,6 +77,7 @@ final class EmailReaderController extends BaseController
         $this->render('email_reader/show', $review + [
             'pageTitle' => 'Notificação #' . (int) $id . ' — CredX',
             'isAdmin'   => (current_user()['role'] ?? '') === 'admin',
+            'options'   => $review['notification']['status'] === 'AGUARDANDO_IDENTIFICACAO' ? ChargeMatcher::openCharges($review['extracted']['crx_code'] ?? null) : [],
             'logs'      => EmailProcessingLog::forNotification((int) $id),
         ]);
     }
@@ -130,7 +132,7 @@ final class EmailReaderController extends BaseController
     public function associate(string $id): void
     {
         $this->run((int) $id, static fn (): string => 'Cobrança associada. Situação: '
-            . self::STATUS[PaymentReconciliationService::associate((int) $id, (string) ($_POST['charge_code'] ?? ''), (int) current_user_id())][0] . '.');
+            . self::STATUS[PaymentReconciliationService::associate((int) $id, (int) ($_POST['charge_id'] ?? 0), (int) current_user_id())][0] . '.');
     }
 
     private function run(int $id, callable $action): never

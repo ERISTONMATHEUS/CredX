@@ -11,7 +11,7 @@ $groups = [
         'Total líquido' => $money('net_cents'),
         'Produto' => $extracted['product'] ?? null,
         'Quantidade' => isset($extracted['quantity']) ? (string) $extracted['quantity'] : null,
-        'Código CRX' => $extracted['crx_code'] ?? null,
+        'Número do contrato' => $extracted['crx_code'] ?? null,
         'Identificador' => $extracted['pagbank_identifier'] ?? null,
         'Código da transação' => $extracted['external_id'] ?? null,
     ],
@@ -89,13 +89,20 @@ $groups = [
                         <button class="btn btn-success w-100">Confirmar pagamento de <?= e($money('amount_cents')) ?></button>
                     </form>
                     <hr>
-                <?php elseif ($n['status'] === 'AGUARDANDO_IDENTIFICACAO' && empty($extracted['crx_code'])): ?>
-                    <label class="form-label small" for="charge_code">Sabe qual é a cobrança? Confira no extrato do PagBank e informe o código.</label>
-                    <form method="post" action="<?= e(url('/charges/emails/' . $n['id'] . '/associate')) ?>" class="input-group mb-3">
+                <?php elseif ($n['status'] === 'AGUARDANDO_IDENTIFICACAO' && $options): ?>
+                    <label class="form-label small" for="charge_id">De qual cobrança é este pagamento? Confira no extrato do PagBank antes de escolher.</label>
+                    <form method="post" action="<?= e(url('/charges/emails/' . $n['id'] . '/associate')) ?>" class="mb-3">
                         <?= csrf_field() ?>
-                        <input class="form-control" name="charge_code" id="charge_code" placeholder="CRX-000001" maxlength="20" required>
-                        <button class="btn btn-primary">Associar</button>
+                        <select class="form-select mb-2" name="charge_id" id="charge_id" required>
+                            <option value="">Escolha a cobrança</option>
+                            <?php foreach ($options as $o): ?>
+                                <option value="<?= (int) $o['id'] ?>"><?= e($o['client_name']) ?>, parcela <?= (int) $o['installment_number'] ?>/<?= (int) $o['installments_count'] ?>, <?= e(money_from_cents((int) $o['expected_amount_cents'])) ?>, vence <?= e(format_date($o['due_date'])) ?> (<?= e($o['charge_code']) ?>)</option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button class="btn btn-primary w-100">Associar</button>
                     </form>
+                <?php elseif ($n['status'] === 'AGUARDANDO_IDENTIFICACAO'): ?>
+                    <p class="small text-muted">Não há cobrança em aberto para associar. Abra a parcela, toque em “Gerar cobrança” e depois em “Avaliar novamente”.</p>
                 <?php else: ?>
                     <p class="small text-muted">Itens obrigatórios não foram atendidos, então esta notificação não pode gerar pagamento.</p>
                 <?php endif; ?>
