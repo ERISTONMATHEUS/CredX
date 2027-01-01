@@ -34,15 +34,13 @@ final class LoanController extends BaseController
 
     public function create(): void
     {
-        $clients = ClientModel::allForSelect();
         $settings = SettingModel::all();
-        $preClientId = (int) ($_GET['client_id'] ?? 0);
+        $clientId = (int) old('client_id', (int) ($_GET['client_id'] ?? 0));
 
         $this->render('loans/create', [
             'pageTitle'       => 'Novo Empréstimo & Simulador — CredX',
-            'clients'         => $clients,
+            'client'          => $clientId > 0 ? ClientModel::find($clientId) : null,
             'settings'        => $settings,
-            'preClientId'     => $preClientId,
             'cashBalanceCents'=> LedgerService::getCurrentCashBalanceCents(),
         ]);
     }

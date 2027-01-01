@@ -64,7 +64,7 @@ final class Router
 
                 // Toda gravação autenticada exige perfil com escrita (exceto sair e simular)
                 if ($method === 'POST' && in_array('auth', $route['middlewares'], true)
-                    && $route['pattern'] !== '/logout' && !str_ends_with($route['pattern'], 'simulate')) {
+                    && $route['pattern'] !== '/logout' && !str_ends_with($route['pattern'], 'simulate') && $route['pattern'] !== '/api/clients/search') {
                     \App\Middleware\AuthMiddleware::requireWriter();
                 }
 

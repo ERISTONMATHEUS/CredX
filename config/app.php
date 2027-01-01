@@ -12,7 +12,7 @@ $appEnv = $env['app'] ?? [];
 
 return [
     'name'        => $appEnv['name'] ?? 'CredX',
-    'version'     => '1.4.0',
+    'version'     => '1.5.0',
     'env'         => $appEnv['env'] ?? 'production',
     'debug'       => (bool) ($appEnv['debug'] ?? false),
     'url'         => rtrim((string) ($appEnv['url'] ?? ''), '/'),

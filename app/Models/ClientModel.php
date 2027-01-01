@@ -74,10 +74,51 @@ final class ClientModel
         ];
     }
 
-    public static function allForSelect(): array
+    public const SEARCH_MIN_CHARS = 3;
+    public const SEARCH_LIMIT = 10;
+
+    /**
+     * Busca rápida por nome, CPF ou número do contrato, para campos de seleção. Devolve um item além do limite quando há mais.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function quickSearch(string $term): array
     {
-        $pdo = Database::getConnection();
-        return $pdo->query('SELECT id, full_name, cpf, is_demo FROM clients WHERE deleted_at IS NULL ORDER BY full_name ASC')->fetchAll();
+        $term = trim($term);
+        $compact = preg_replace('/[^\p{L}\p{N}]+/u', '', $term) ?? '';
+        if (mb_strlen($term, 'UTF-8') < self::SEARCH_MIN_CHARS || $compact === '') {
+            return [];
+        }
+        $like = static fn (string $v): string => '%' . addcslashes($v, '\\%_') . '%';
+
+        // Nome: todas as palavras, em qualquer ordem
+        $names = [];
+        $params = ['ct1' => $like($compact), 'ct2' => $like($compact)];
+        foreach (array_slice(preg_split('/\s+/u', $term) ?: [], 0, 6) as $i => $word) {
+            $names[] = "c.full_name LIKE :n{$i}";
+            $params["n{$i}"] = $like($word);
+        }
+        $where = '(' . implode(' AND ', $names) . ')';
+
+        // CPF: só quando o texto tem apenas números e pontuação
+        $order = '';
+        if (preg_match('/^[\d.\-\s]+$/', $term)) {
+            $where .= ' OR c.cpf LIKE :cpf';
+            $order = 'c.cpf LIKE :cpf_start DESC, ';
+            $params['cpf'] = $like($compact);
+            $params['cpf_start'] = $compact . '%';
+        }
+
+        $contract = "FROM loans l WHERE l.client_id = c.id AND REPLACE(l.loan_code, '-', '') LIKE";
+        $stmt = Database::getConnection()->prepare(
+            "SELECT c.id, c.full_name, c.cpf, c.is_demo,
+                    (SELECT l.loan_code {$contract} :ct1 ORDER BY l.id DESC LIMIT 1) AS loan_code
+             FROM clients c
+             WHERE c.deleted_at IS NULL AND ({$where} OR EXISTS (SELECT 1 {$contract} :ct2))
+             ORDER BY {$order}c.full_name, c.id LIMIT " . (self::SEARCH_LIMIT + 1)
+        );
+        $stmt->execute($params);
+        return $stmt->fetchAll();
     }
 
     public static function find(int $id): ?array

@@ -15,18 +15,15 @@
                     <?= csrf_field() ?>
                     <div class="row g-3">
                         <div class="col-12">
-                            <label class="form-label small fw-semibold">1. Cliente *</label>
-                            <select name="client_id" class="form-select" required>
-                                <option value="">Selecione um cliente...</option>
-                                <?php foreach ($clients as $c): ?>
-                                    <option value="<?= (int) $c['id'] ?>" <?= ((int) old('client_id', $preClientId) === (int) $c['id']) ? 'selected' : '' ?>>
-                                        <?= e($c['full_name']) ?> (<?= e(format_cpf($c['cpf'])) ?>)<?= !empty($c['is_demo']) ? ' [DEMO]' : '' ?>
-                                    </option>
-                                <?php endforeach; ?>
-                            </select>
-                            <?php if (empty($clients)): ?>
-                                <div class="form-text text-danger">Cadastre um cliente antes de criar um empréstimo. <a href="<?= e(url('/clients/create')) ?>">Cadastrar agora</a></div>
-                            <?php endif; ?>
+                            <label class="form-label small fw-semibold" for="client_search">1. Cliente *</label>
+                            <input type="hidden" name="client_id" id="client_id" value="<?= $client ? (int) $client['id'] : '' ?>">
+                            <div class="position-relative">
+                                <input type="text" id="client_search" class="form-control" autocomplete="off" required
+                                       role="combobox" aria-expanded="false" aria-controls="client_results" aria-autocomplete="list"
+                                       placeholder="Digite nome, CPF ou contrato" value="<?= $client ? e($client['full_name'] . ' (' . format_cpf($client['cpf']) . ')') : '' ?>">
+                                <div id="client_results" class="list-group shadow position-absolute w-100 mt-1" role="listbox" aria-label="Clientes encontrados" style="display:none; z-index:1010; max-height:300px; overflow-y:auto;"></div>
+                            </div>
+                            <div class="form-text" id="client_hint" aria-live="polite">A busca começa com 3 caracteres. <a href="<?= e(url('/clients/create')) ?>">Cadastrar cliente</a></div>
                         </div>
 
                         <div class="col-12 col-sm-6">
@@ -165,6 +162,7 @@
 
 <?php
 $simUrl = json_encode(url('/api/loans/simulate'));
+$clientUrl = json_encode(url('/api/clients/search'));
 $extraScripts = <<<HTML
 <script>
 (() => {
@@ -267,6 +265,131 @@ $extraScripts = <<<HTML
         }
         runSim();
     });
+})();
+
+// Campo Cliente: busca por nome, CPF ou contrato a partir de 3 caracteres
+(() => {
+    const MIN = 3;
+    const input = document.getElementById('client_search');
+    const hidden = document.getElementById('client_id');
+    const list = document.getElementById('client_results');
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    let timer = 0, request = null, items = [], active = -1;
+
+    const validate = () => input.setCustomValidity(input.value.trim() !== '' && hidden.value === '' ? 'Escolha um cliente da lista.' : '');
+    const close = () => {
+        list.style.display = 'none';
+        input.setAttribute('aria-expanded', 'false');
+        input.removeAttribute('aria-activedescendant');
+        active = -1;
+    };
+    const open = () => {
+        list.style.display = 'block';
+        input.setAttribute('aria-expanded', 'true');
+    };
+    const message = (text) => {
+        items = [];
+        list.replaceChildren();
+        const el = document.createElement('div');
+        el.className = 'list-group-item small text-muted';
+        el.textContent = text;
+        list.append(el);
+        open();
+    };
+    const choose = (c) => {
+        hidden.value = c.id;
+        input.value = c.name + ' (' + c.cpf + ')';
+        validate();
+        close();
+    };
+    const highlight = (i) => {
+        active = i;
+        items.forEach((it, k) => {
+            it.el.classList.toggle('active', k === i);
+            it.el.setAttribute('aria-selected', k === i ? 'true' : 'false');
+        });
+        if (items[i]) {
+            items[i].el.scrollIntoView({ block: 'nearest' });
+            input.setAttribute('aria-activedescendant', items[i].el.id);
+        }
+    };
+    const show = (json) => {
+        if (!json.clients.length) {
+            message('Nenhum cliente encontrado.');
+            return;
+        }
+        list.replaceChildren();
+        items = json.clients.map((c, i) => {
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.id = 'client_option_' + i;
+            el.tabIndex = -1;
+            el.className = 'list-group-item list-group-item-action py-2';
+            el.setAttribute('role', 'option');
+            const name = document.createElement('div');
+            name.className = 'fw-semibold';
+            name.textContent = c.name;
+            const info = document.createElement('div');
+            info.className = 'small';
+            info.textContent = 'CPF ' + c.cpf + (c.contract ? ' | Contrato ' + c.contract : '');
+            el.append(name, info);
+            el.addEventListener('mousedown', (ev) => ev.preventDefault());
+            el.addEventListener('click', () => choose(c));
+            list.append(el);
+            return { el, c };
+        });
+        if (json.more) {
+            const el = document.createElement('div');
+            el.className = 'list-group-item small text-muted';
+            el.textContent = 'Há mais resultados. Continue digitando para refinar.';
+            list.append(el);
+        }
+        active = -1;
+        open();
+    };
+    const search = async (term) => {
+        request = new AbortController();
+        const mine = request;
+        const fd = new FormData();
+        fd.append('_csrf_token', csrf);
+        fd.append('q', term);
+        try {
+            const resp = await fetch({$clientUrl}, { method: 'POST', body: fd, signal: mine.signal, headers: { 'Accept': 'application/json' } });
+            const json = await resp.json();
+            if (mine === request) json.ok ? show(json) : message(json.error || 'Não foi possível buscar.');
+        } catch (err) {
+            if (mine === request && err.name !== 'AbortError') message('Não foi possível buscar. Recarregue a página e tente de novo.');
+        }
+    };
+
+    input.addEventListener('input', () => {
+        hidden.value = '';
+        validate();
+        clearTimeout(timer);
+        request?.abort();
+        request = null;
+        items = [];
+        close();
+        const term = input.value.trim();
+        if (term.length >= MIN) timer = setTimeout(() => search(term), 250);
+    });
+    // Com um cliente escolhido, tocar no campo seleciona tudo para digitar outro
+    ['focus', 'click'].forEach((type) => input.addEventListener(type, () => { if (hidden.value !== '') input.select(); }));
+    input.addEventListener('blur', close);
+    input.addEventListener('keydown', (ev) => {
+        const visible = list.style.display !== 'none' && items.length > 0;
+        if (ev.key === 'Enter') {
+            ev.preventDefault();
+            if (visible) choose(items[Math.max(active, 0)].c);
+        } else if (visible && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp')) {
+            ev.preventDefault();
+            const step = ev.key === 'ArrowDown' ? 1 : -1;
+            highlight((active + step + items.length + (active < 0 && step < 0 ? 1 : 0)) % items.length);
+        } else if (ev.key === 'Escape') {
+            close();
+        }
+    });
+    validate();
 })();
 </script>
 HTML;

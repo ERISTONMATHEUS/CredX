@@ -27,6 +27,22 @@ final class ClientController extends BaseController
         ]);
     }
 
+    /** Busca do campo Cliente. Usa POST para o CPF não ficar registrado em endereços e logs. */
+    public function searchApi(): void
+    {
+        $found = ClientModel::quickSearch(is_string($_POST['q'] ?? null) ? mb_substr($_POST['q'], 0, 100, 'UTF-8') : '');
+        json_response([
+            'ok'      => true,
+            'more'    => count($found) > ClientModel::SEARCH_LIMIT,
+            'clients' => array_map(static fn (array $c): array => [
+                'id'       => (int) $c['id'],
+                'name'     => $c['full_name'] . (!empty($c['is_demo']) && !str_starts_with($c['full_name'], '[DEMO]') ? ' [DEMO]' : ''),
+                'cpf'      => format_cpf($c['cpf']),
+                'contract' => $c['loan_code'],
+            ], array_slice($found, 0, ClientModel::SEARCH_LIMIT)),
+        ]);
+    }
+
     public function create(): void
     {
         $this->render('clients/form', [

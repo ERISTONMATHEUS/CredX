@@ -32,6 +32,7 @@ return static function (Router $router): void {
     // Clientes
     $router->get('/clients', [ClientController::class, 'index'], ['auth']);
     $router->get('/clients/create', [ClientController::class, 'create'], ['auth']);
+    $router->post('/api/clients/search', [ClientController::class, 'searchApi'], ['auth', 'csrf']);
     $router->post('/clients/store', [ClientController::class, 'store'], ['auth', 'csrf']);
     $router->get('/clients/{id}', [ClientController::class, 'show'], ['auth']);
     $router->get('/clients/{id}/edit', [ClientController::class, 'edit'], ['auth']);
