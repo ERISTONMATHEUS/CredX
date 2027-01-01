@@ -29,7 +29,7 @@
         input.addEventListener('blur', () => {
             const raw = input.value.replace(/[^\d,.-]/g, '').trim();
             if (!raw) return;
-            const normalized = raw.includes(',')
+            const normalized = raw.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(raw)
                 ? raw.replace(/\./g, '').replace(',', '.')
                 : raw;
             const num = parseFloat(normalized);

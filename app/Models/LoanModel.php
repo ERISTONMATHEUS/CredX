@@ -95,6 +95,7 @@ final class LoanModel
             'custom_days'              => $data['custom_days'],
             'first_due_date'           => $data['first_due_date'],
             'custom_installment_cents' => $data['custom_installment_cents'] ?? null,
+            'target_total_cents'       => $data['target_total_cents'] ?? null,
         ]);
 
         return Database::transaction(static function (PDO $pdo) use ($data, $sim): int {
@@ -149,7 +150,7 @@ final class LoanModel
                 'sim_id'      => $simId,
                 'req'         => $data['requested_amount_cents'],
                 'app'         => $data['approved_amount_cents'],
-                'rate'        => $data['interest_rate'],
+                'rate'        => $sim['interest_rate'],
                 'mode'        => $data['calculation_mode'],
                 'cnt'         => $data['installments_count'],
                 'per'         => $data['periodicity'],
@@ -217,7 +218,11 @@ final class LoanModel
             $chk = $pdo->prepare('SELECT COUNT(*) FROM loan_installments WHERE loan_id = :id');
             $chk->execute(['id' => $loanId]);
             if ((int) $chk->fetchColumn() === 0) {
+                // Mantém o que foi combinado no rascunho: total a receber ou parcela negociada
+                $memory = json_decode((string) $loan['calculation_memory_json'], true) ?: [];
                 $sim = FinancialCalculatorService::simulate([
+                    'custom_installment_cents' => $memory['custom_installment_cents'] ?? null,
+                    'target_total_cents' => $memory['target_total_cents'] ?? null,
                     'principal_cents'    => (int) $loan['approved_amount_cents'],
                     'interest_rate'      => (float) $loan['interest_rate'],
                     'calculation_mode'   => (string) $loan['calculation_mode'],

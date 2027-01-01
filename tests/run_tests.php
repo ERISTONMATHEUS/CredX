@@ -54,6 +54,9 @@ assert_equals('529.982.247-25', CpfValidator::format('52998224725'), 'Formataç�
 // 2. Conversão monetária segura em centavos
 assert_equals(125050, cents_from_input('1.250,50'), 'Parse BRL 1.250,50 -> 125050');
 assert_equals(100000, cents_from_input('1000.00'), 'Parse decimal 1000.00 -> 100000');
+assert_equals(130000, cents_from_input('1.300'), 'Ponto de milhar sem centavos 1.300 -> 130000');
+assert_equals(130000000, cents_from_input('1.300.000'), 'Parse 1.300.000 -> 130000000');
+assert_equals(1250, cents_from_input('12.5'), 'Parse 12.5 -> 1250');
 assert_equals('R$ 1.250,50', money_from_cents(125050), 'Formata 125050 -> R$ 1.250,50');
 
 // 3. Simulações financeiras (Simple, Price, SAC, Custom)
@@ -70,6 +73,35 @@ foreach (['simple', 'price', 'sac', 'custom'] as $mode) {
     assert_equals(100000, $sumPrincipal, "Soma exata do principal ({$mode}) = 100000 centavos");
     assert_equals('2026-02-28', $sim['installments'][1]['due_date'], "Preserva fim de mês em fevereiro ({$mode})");
     assert_true($sim['total_interest_cents'] > 0, "Juros positivos calculados ({$mode})");
+}
+
+// 3b. Juros a partir do valor que se deseja receber
+$byTotal = static fn (string $mode, int $principal, int $total, int $count): array => FinancialCalculatorService::simulate([
+    'principal_cents' => $principal, 'target_total_cents' => $total, 'interest_rate' => 99.0, 'calculation_mode' => $mode,
+    'installments_count' => $count, 'periodicity' => 'monthly', 'first_due_date' => '2027-02-01',
+]);
+foreach (['simple', 'price', 'sac', 'custom'] as $mode) {
+    $ok = true;
+    foreach ([[100000, 130000], [100000, 100000], [100000, 100001], [33333, 47777], [1000, 99999], [500000000, 712345678]] as [$p, $t]) {
+        foreach ([1, 2, 3, 7, 12, 48, 360] as $n) {
+            $sim = $byTotal($mode, $p, $t, $n);
+            $ok = $ok && $sim['total_amount_cents'] === $t && array_sum(array_column($sim['installments'], 'principal_cents')) === $p
+                && count($sim['installments']) === $n && min(array_column($sim['installments'], 'interest_cents')) >= 0;
+        }
+    }
+    assert_true($ok, "Total a receber fecha no centavo ({$mode})");
+}
+assert_equals(5.0, $byTotal('simple', 100000, 130000, 6)['interest_rate'], 'R$ 1.000 para receber R$ 1.300 em 6x = 5% por período (juros simples)');
+$price = FinancialCalculatorService::simulate(['principal_cents' => 100000, 'interest_rate' => 5.0, 'calculation_mode' => 'price', 'installments_count' => 6, 'periodicity' => 'monthly', 'first_due_date' => '2027-02-01']);
+assert_true(abs($byTotal('price', 100000, $price['total_amount_cents'], 6)['interest_rate'] - 5.0) < 0.001, 'Price: o total volta à mesma taxa de 5%');
+assert_true(!isset($price['memory']['target_total_cents']), 'Juros em %: cálculo inalterado');
+foreach ([99999, 1] as $low) {
+    try {
+        $byTotal('price', 100000, $low, 6);
+        assert_true(false, 'Recusa receber menos que o emprestado');
+    } catch (InvalidArgumentException) {
+        assert_true(true, 'Recusa receber menos que o emprestado');
+    }
 }
 
 // 4. Encargos de atraso e alocação configurável

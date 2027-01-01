@@ -60,6 +60,7 @@ final class LoanController extends BaseController
             $customInstallment = cents_from_input($_POST['custom_installment'] ?? '0');
 
             $sim = FinancialCalculatorService::simulate([
+                'target_total_cents'       => self::targetTotal(),
                 'principal_cents'          => $principalCents,
                 'interest_rate'            => $rate,
                 'calculation_mode'         => $mode,
@@ -74,6 +75,8 @@ final class LoanController extends BaseController
                 'principal'      => money_from_cents((int) $sim['principal_cents']),
                 'total_interest' => money_from_cents((int) $sim['total_interest_cents']),
                 'total_amount'   => money_from_cents((int) $sim['total_amount_cents']),
+                'rate'           => number_format((float) $sim['interest_rate'], 2, ',', '.') . '%',
+                'total_rate'     => number_format((float) $sim['memory']['summary']['effective_cost_pct'], 2, ',', '.') . '%',
                 'first_due_date' => format_date((string) $sim['first_due_date']),
                 'maturity_date'  => format_date((string) $sim['maturity_date']),
             ];
@@ -92,30 +95,39 @@ final class LoanController extends BaseController
         }
     }
 
+    /** Total que o usuário quer receber, ou null quando os juros foram informados em %. */
+    private static function targetTotal(): ?int
+    {
+        if (($_POST['interest_type'] ?? 'rate') !== 'total') {
+            return null;
+        }
+        $total = cents_from_input($_POST['total_receivable'] ?? '0');
+        if ($total <= 0) {
+            throw new \InvalidArgumentException('Informe o valor total que deseja receber.');
+        }
+        return $total;
+    }
+
     public function store(): void
     {
         set_old_input($_POST);
 
         $clientId = (int) ($_POST['client_id'] ?? 0);
-        $requestedCents = cents_from_input($_POST['requested_amount'] ?? '0');
         $approvedCents = cents_from_input($_POST['approved_amount'] ?? '0');
-        if ($requestedCents <= 0) {
-            $requestedCents = $approvedCents;
-        }
 
         if ($clientId <= 0 || ClientModel::find($clientId) === null) {
             flash('danger', 'Selecione um cliente válido.');
             redirect('/loans/create');
         }
         if ($approvedCents <= 0) {
-            flash('danger', 'Informe o valor aprovado maior que zero.');
+            flash('danger', 'Informe o valor do empréstimo maior que zero.');
             redirect('/loans/create');
         }
 
         try {
             $loanId = LoanModel::createWithSimulation([
                 'client_id'                  => $clientId,
-                'requested_amount_cents'     => $requestedCents,
+                'requested_amount_cents'     => $approvedCents,
                 'approved_amount_cents'      => $approvedCents,
                 'interest_rate'              => (float) str_replace(',', '.', (string) ($_POST['interest_rate'] ?? '0')),
                 'calculation_mode'           => (string) ($_POST['calculation_mode'] ?? 'price'),
@@ -125,6 +137,7 @@ final class LoanController extends BaseController
                 'contract_date'              => (string) ($_POST['contract_date'] ?? date('Y-m-d')),
                 'first_due_date'             => (string) ($_POST['first_due_date'] ?? date('Y-m-d', strtotime('+1 month'))),
                 'custom_installment_cents'   => cents_from_input($_POST['custom_installment'] ?? '0') ?: null,
+                'target_total_cents'         => self::targetTotal(),
                 'late_fee_rate'              => (float) str_replace(',', '.', (string) ($_POST['late_fee_rate'] ?? '0')),
                 'daily_late_interest_rate'   => (float) str_replace(',', '.', (string) ($_POST['daily_late_interest_rate'] ?? '0')),
                 'early_payoff_discount_rate' => (float) str_replace(',', '.', (string) ($_POST['early_payoff_discount_rate'] ?? '0')),

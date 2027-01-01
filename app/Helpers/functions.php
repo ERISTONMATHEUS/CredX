@@ -225,6 +225,9 @@ function cents_from_input(string|int|float|null $input): int
     if (str_contains($raw, ',')) {
         $raw = str_replace('.', '', $raw);
         $raw = str_replace(',', '.', $raw);
+    } elseif (is_string($input) && preg_match('/^\d{1,3}(\.\d{3})+$/', $raw)) {
+        // Ponto de milhar sem centavos: 1.300 -> 1300
+        $raw = str_replace('.', '', $raw);
     }
 
     if (!preg_match('/^\d+(\.\d+)?$/', $raw)) {

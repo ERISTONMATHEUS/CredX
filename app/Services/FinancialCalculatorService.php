@@ -24,6 +24,7 @@ final class FinancialCalculatorService
      *   custom_days?: int|null,
      *   first_due_date: string,
      *   custom_installment_cents?: int|null,
+     *   target_total_cents?: int|null,
      *   custom_schedule?: array<int, array{due_date: string, principal_cents: int, interest_cents: int}>|null
      * } $params
      * @return array<string, mixed>
@@ -49,7 +50,16 @@ final class FinancialCalculatorService
         }
 
         $firstDueDate = new DateTimeImmutable($firstDueDateStr);
-        $rate = $ratePercent / 100.0;
+        $target = (int) ($params['target_total_cents'] ?? 0);
+        if ($target > 0) {
+            // O usuário informou quanto quer receber: a taxa é descoberta aqui e o total fecha no centavo
+            $exactRate = self::rateForTotal($principal, $target, $mode, $count) * 100.0;
+            $ratePercent = round($exactRate, 4);
+            if ($ratePercent > 9999.9999) {
+                throw new InvalidArgumentException('O valor a receber resulta em uma taxa alta demais. Confira os valores.');
+            }
+        }
+        $rate = ($target > 0 ? $exactRate : $ratePercent) / 100.0;
         $dates = self::generateDueDates($firstDueDate, $count, $periodicity, $customDays);
         $installments = [];
         $memory = [
@@ -72,10 +82,24 @@ final class FinancialCalculatorService
             $installments = self::calculateSac($principal, $rate, $count, $dates, $memory);
         } elseif ($mode === 'custom') {
             $customSchedule = $params['custom_schedule'] ?? null;
-            $customInstallmentCents = isset($params['custom_installment_cents']) ? (int) $params['custom_installment_cents'] : null;
+            $customInstallmentCents = $target <= 0 && isset($params['custom_installment_cents']) ? (int) $params['custom_installment_cents'] : null;
             $installments = self::calculateCustom($principal, $rate, $count, $dates, $customInstallmentCents, $customSchedule, $memory);
+            if ($customInstallmentCents) {
+                $memory['custom_installment_cents'] = $customInstallmentCents;
+            }
         } else {
             throw new InvalidArgumentException('Modalidade de cálculo inválida.');
+        }
+
+        if ($target > 0) {
+            $installments = self::closeOnTotal($installments, $target);
+            $memory['target_total_cents'] = $target;
+            array_unshift($memory['steps'], sprintf(
+                'Total a receber informado: %s. Juros de %s, equivalentes a %s%% por período.',
+                money_from_cents($target),
+                money_from_cents($target - $principal),
+                number_format($ratePercent, 4, ',', '.')
+            ));
         }
 
         $totalPrincipal = 0;
@@ -109,6 +133,56 @@ final class FinancialCalculatorService
             'installments'          => $installments,
             'memory'                => $memory,
         ];
+    }
+
+    /** Taxa por período (decimal) que leva o principal ao total desejado, em cada modalidade. */
+    private static function rateForTotal(int $principal, int $total, string $mode, int $count): float
+    {
+        if ($total < $principal) {
+            throw new InvalidArgumentException('O valor a receber não pode ser menor que o valor do empréstimo.');
+        }
+        $ratio = ($total - $principal) / $principal;
+        if ($mode !== 'price' || $ratio <= 0.0) {
+            return match ($mode) {
+                'simple' => $ratio / $count,
+                'sac'    => 2.0 * $ratio / ($count + 1),
+                default  => $ratio,
+            };
+        }
+        // Price não tem fórmula direta para a taxa: aproxima por bisseção
+        $low = 0.0;
+        $high = $total / ($principal * $count);
+        for ($k = 0; $k < 200; $k++) {
+            $mid = ($low + $high) / 2.0;
+            $factor = $mid / -expm1(-$count * log1p($mid));
+            if ($factor * $count * $principal < $total) {
+                $low = $mid;
+            } else {
+                $high = $mid;
+            }
+            if ($high - $low < 1e-14) {
+                break;
+            }
+        }
+        return ($low + $high) / 2.0;
+    }
+
+    /**
+     * Os arredondamentos podem deixar alguns centavos de diferença: ajusta os juros a partir da última parcela.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private static function closeOnTotal(array $rows, int $total): array
+    {
+        $diff = $total - array_sum(array_column($rows, 'amount_cents'));
+        for ($i = count($rows) - 1; $i >= 0 && $diff !== 0; $i--) {
+            $change = max($diff, -$rows[$i]['interest_cents']);
+            $rows[$i]['interest_cents'] += $change;
+            $rows[$i]['amount_cents'] += $change;
+            $diff -= $change;
+        }
+        return $rows;
     }
 
     /**
