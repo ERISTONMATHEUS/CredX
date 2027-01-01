@@ -255,6 +255,13 @@ function format_cpf(?string $cpf): string
     return \App\Helpers\CpfValidator::format($cpf);
 }
 
+/** CPF para exibição nas telas, como nos comprovantes: só os 6 números do meio (***.982.247-**). */
+function mask_cpf(?string $cpf): string
+{
+    $digits = only_digits($cpf);
+    return strlen($digits) === 11 ? '***.' . substr($digits, 3, 3) . '.' . substr($digits, 6, 3) . '-**' : '***';
+}
+
 function format_date(?string $date): string
 {
     if (empty($date)) {

@@ -20,7 +20,7 @@
                             <div class="position-relative">
                                 <input type="text" id="client_search" class="form-control" autocomplete="off" required
                                        role="combobox" aria-expanded="false" aria-controls="client_results" aria-autocomplete="list"
-                                       placeholder="Digite nome, CPF ou contrato" value="<?= $client ? e($client['full_name'] . ' (' . format_cpf($client['cpf']) . ')') : '' ?>">
+                                       placeholder="Digite nome, CPF ou contrato" value="<?= $client ? e($client['full_name'] . ' (' . mask_cpf($client['cpf']) . ')') : '' ?>">
                                 <div id="client_results" class="list-group shadow position-absolute w-100 mt-1" role="listbox" aria-label="Clientes encontrados" style="display:none; z-index:1010; max-height:300px; overflow-y:auto;"></div>
                             </div>
                             <div class="form-text" id="client_hint" aria-live="polite">A busca começa com 3 caracteres. <a href="<?= e(url('/clients/create')) ?>">Cadastrar cliente</a></div>

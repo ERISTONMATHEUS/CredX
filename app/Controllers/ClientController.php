@@ -37,7 +37,7 @@ final class ClientController extends BaseController
             'clients' => array_map(static fn (array $c): array => [
                 'id'       => (int) $c['id'],
                 'name'     => $c['full_name'] . (!empty($c['is_demo']) && !str_starts_with($c['full_name'], '[DEMO]') ? ' [DEMO]' : ''),
-                'cpf'      => format_cpf($c['cpf']),
+                'cpf'      => mask_cpf($c['cpf']),
                 'contract' => $c['loan_code'],
             ], array_slice($found, 0, ClientModel::SEARCH_LIMIT)),
         ]);
@@ -67,7 +67,7 @@ final class ClientController extends BaseController
         }
 
         $id = ClientModel::create($data);
-        AuditService::log('client_created', 'client', $id, "Cliente cadastrado: {$data['full_name']} (CPF " . CpfValidator::format($data['cpf']) . ')');
+        AuditService::log('client_created', 'client', $id, "Cliente cadastrado: {$data['full_name']} (CPF " . mask_cpf($data['cpf']) . ')');
         flash('success', 'Cliente cadastrado com sucesso.');
         redirect('/clients/' . $id);
     }

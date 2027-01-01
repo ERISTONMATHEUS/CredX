@@ -10,7 +10,7 @@ $totalPaid = array_sum(array_map(fn($r) => (int) $r['paid_total_cents'], $instal
             <span class="badge bg-<?= e($statusBadge) ?>"><?= e($statusLabel) ?></span>
         </div>
         <div class="text-muted small">
-            Cliente: <a href="<?= e(url('/clients/' . $loan['client_id'])) ?>" class="fw-semibold"><?= e($loan['client_name']) ?></a> (CPF <?= e(format_cpf($loan['client_cpf'])) ?>)
+            Cliente: <a href="<?= e(url('/clients/' . $loan['client_id'])) ?>" class="fw-semibold"><?= e($loan['client_name']) ?></a> (CPF <?= e(mask_cpf($loan['client_cpf'])) ?>)
             <?php if (!empty($loan['parent_loan_code'])): ?>
                 &bull; Origem renegociada: <a href="<?= e(url('/loans/' . $loan['parent_loan_id'])) ?>"><?= e($loan['parent_loan_code']) ?></a>
             <?php endif; ?>

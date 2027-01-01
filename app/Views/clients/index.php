@@ -59,7 +59,7 @@
                                 <span class="badge bg-info-subtle text-info ms-1">DEMO</span>
                             <?php endif; ?>
                         </td>
-                        <td><?= e(format_cpf($cl['cpf'])) ?></td>
+                        <td><?= e(mask_cpf($cl['cpf'])) ?></td>
                         <td class="small">
                             <?= e($cl['whatsapp'] ?: $cl['phone'] ?: '—') ?>
                             <?php if (!empty($cl['email'])): ?><div class="text-muted"><?= e($cl['email']) ?></div><?php endif; ?>

@@ -54,6 +54,12 @@ final class ReportController extends BaseController
         };
     }
 
+    /** Na tela o CPF aparece mascarado; no arquivo exportado, completo. */
+    private function cpf(?string $cpf): string
+    {
+        return in_array(trim((string) ($_GET['export'] ?? '')), ['csv', 'pdf'], true) ? format_cpf($cpf) : mask_cpf($cpf);
+    }
+
     private function reportLoansByStatus(string $status, string $title, string $startDate, string $endDate): array
     {
         $pdo = Database::getConnection();
@@ -71,7 +77,7 @@ final class ReportController extends BaseController
             $rows[] = [
                 $r['loan_code'],
                 $r['full_name'],
-                format_cpf($r['cpf']),
+                $this->cpf($r['cpf']),
                 format_date($r['contract_date']),
                 calculation_mode_label($r['calculation_mode']),
                 (string) $r['installments_count'] . 'x',
@@ -242,7 +248,7 @@ final class ReportController extends BaseController
             if (!isset($byClient[$cid])) {
                 $byClient[$cid] = [
                     'name'     => $r['full_name'],
-                    'cpf'      => format_cpf($r['cpf']),
+                    'cpf'      => $this->cpf($r['cpf']),
                     'contact'  => $r['whatsapp'] ?: $r['phone'] ?: '—',
                     'count'    => 0,
                     'max_days' => 0,

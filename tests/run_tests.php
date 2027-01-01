@@ -50,6 +50,8 @@ assert_true(CpfValidator::isValid('529.982.247-25'), 'CPF válido formatado');
 assert_true(!CpfValidator::isValid('11111111111'), 'Rejeita CPF repetido 11111111111');
 assert_true(!CpfValidator::isValid('52998224726'), 'Rejeita CPF com dígito verificador inválido');
 assert_equals('529.982.247-25', CpfValidator::format('52998224725'), 'Formatação padrão de CPF');
+assert_equals('***.982.247-**', mask_cpf('529.982.247-25'), 'CPF mascarado mostra só os 6 números do meio');
+assert_equals('***', mask_cpf('123'), 'CPF incompleto não é exibido');
 
 // 2. Conversão monetária segura em centavos
 assert_equals(125050, cents_from_input('1.250,50'), 'Parse BRL 1.250,50 -> 125050');

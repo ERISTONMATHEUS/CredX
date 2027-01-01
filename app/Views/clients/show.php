@@ -1,7 +1,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
     <div>
         <h1 class="h4 fw-bold mb-0"><?= e($client['full_name']) ?></h1>
-        <div class="text-muted small">CPF <?= e(format_cpf($client['cpf'])) ?> &bull; Cadastrado em <?= e(format_datetime($client['created_at'])) ?></div>
+        <div class="text-muted small">CPF <?= e(mask_cpf($client['cpf'])) ?> &bull; Cadastrado em <?= e(format_datetime($client['created_at'])) ?></div>
     </div>
     <div class="d-flex gap-2">
         <a href="<?= e(url('/clients/' . $client['id'] . '/edit')) ?>" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil me-1"></i>Editar</a>

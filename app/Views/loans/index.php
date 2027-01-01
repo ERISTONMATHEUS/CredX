@@ -59,7 +59,7 @@
                         </td>
                         <td>
                             <div class="fw-semibold"><?= e($ln['client_name']) ?></div>
-                            <div class="text-muted small"><?= e(format_cpf($ln['client_cpf'])) ?></div>
+                            <div class="text-muted small"><?= e(mask_cpf($ln['client_cpf'])) ?></div>
                         </td>
                         <td class="fw-semibold"><?= e(money_from_cents((int) $ln['approved_amount_cents'])) ?></td>
                         <td class="small">
