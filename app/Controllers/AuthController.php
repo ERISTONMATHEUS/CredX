@@ -68,6 +68,14 @@ final class AuthController extends BaseController
             redirect('/login');
         }
 
+        // Sem a chave, qualquer visitante poderia criar o administrador antes do dono
+        $setupKey = (string) security_config('setup_key', '');
+        if (app_config('env') !== 'local' && (strlen($setupKey) < 16 || !hash_equals($setupKey, trim((string) ($_POST['setup_key'] ?? ''))))) {
+            app_log('warning', 'Tentativa de instalação com chave ausente ou incorreta', ['ip' => client_ip()]);
+            flash('danger', strlen($setupKey) < 16 ? 'Defina security.setup_key (mínimo 16 caracteres) no arquivo de configuração.' : 'Chave de instalação incorreta.');
+            redirect('/setup');
+        }
+
         $name = trim((string) ($_POST['name'] ?? ''));
         $email = mb_strtolower(trim((string) ($_POST['email'] ?? '')), 'UTF-8');
         $password = (string) ($_POST['password'] ?? '');
@@ -82,8 +90,8 @@ final class AuthController extends BaseController
             redirect('/setup');
         }
 
-        if (strlen($password) < 8) {
-            flash('danger', 'A senha deve possuir pelo menos 8 caracteres.');
+        if (mb_strlen($password, 'UTF-8') < 12) {
+            flash('danger', 'A senha deve possuir pelo menos 12 caracteres.');
             redirect('/setup');
         }
 

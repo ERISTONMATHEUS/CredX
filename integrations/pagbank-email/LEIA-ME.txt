@@ -1,0 +1,74 @@
+CREDX - LEITOR DE E-MAILS DO PAGBANK
+
+COMO FUNCIONA
+O Google Apps Script lê o Gmail que recebe os avisos do PagBank. Há dois modos:
+- BOTÃO: você clica em "Buscar e-mails agora" no CredX. Serve para PC com XAMPP ou hospedagem que bloqueia conexões externas.
+- AUTOMÁTICO: a cada 5 minutos. Só em hospedagem que aceita conexões externas.
+Nos dois modos, o pagamento só entra no caixa depois que o administrador confirma.
+
+O QUE É LIDO
+Somente mensagens de informe@mkt.pagbank.com.br com o assunto
+"Notificação de pagamento aprovado com Pix". Nenhuma outra mensagem é aberta ou enviada.
+Use, mesmo assim, um Gmail só para esses avisos: o Google pede acesso à caixa inteira.
+
+1. BANCO DE DADOS
+   Instalação nova: já está incluído.
+   CredX já em uso: faça backup e importe, em ordem, só o que ainda não importou:
+     - ainda sem o módulo Cobranças: 003_pagbank_email_reader.sql e depois 004_pagbank_notification_states.sql
+     - já com o módulo Cobranças: somente 004_pagbank_notification_states.sql
+   Os arquivos ficam em database/migrations. Cada um é importado uma única vez.
+
+2. APPS SCRIPT
+   Nunca escreva a senha dentro do código.
+   a) Entre no Gmail que recebe os avisos e abra script.google.com > Novo projeto.
+   b) Apague o conteúdo e cole todo o arquivo Codigo.gs. Salve.
+   c) Em Configurações do projeto: confira o fuso São Paulo e, em Propriedades do script, crie:
+        CREDX_SECRET       senha aleatória de pelo menos 32 caracteres, só letras e números
+        INTERVALO_MINUTOS  opcional: 1, 5, 10, 15 ou 30 (padrão 5)
+   d) No editor, escolha a função diagnostico e clique em Executar. Autorize o acesso.
+      O aviso de Pix deve mostrar "será lido: sim" e "dkim=pass" ou "dmarc=pass".
+
+3. CONFIGURAÇÃO DO CREDX
+   No arquivo de configuração (config/env.php ou credx-env.php), seção pagbank_email:
+     enabled         true
+     webhook_secret  a mesma senha de CREDX_SECRET
+     mailbox         o endereço do Gmail
+     script_url      o endereço /exec do passo 4 (deixe vazio no modo automático)
+
+4. MODO BOTÃO (PC com XAMPP ou hospedagem que bloqueia conexões externas)
+   Implantar > Nova implantação > App da Web.
+     Executar como: Eu
+     Quem pode acessar: Qualquer pessoa
+   Copie o endereço que termina em /exec para script_url.
+   "Qualquer pessoa" é necessário para o navegador abrir o endereço; sem a assinatura
+   feita pelo CredX, ele não entrega nenhum e-mail.
+   Com a página Cobranças > Leitor de E-mails aberta, a busca se repete a cada 5 minutos.
+   Se alterar o código depois: Implantar > Gerenciar implantações > editar > Nova versão.
+
+5. MODO AUTOMÁTICO (hospedagem que aceita conexões externas)
+   Crie a propriedade CREDX_URL:
+     https://SEUDOMINIO/api/pagbank/email-notifications
+   Execute testarConexao. Se funcionar, execute instalarAcionador.
+   Roda mesmo com o CredX fechado.
+
+USO DIÁRIO
+   1. Abra a parcela e clique em Gerar cobrança. Anote o código, por exemplo CRX-000125.
+   2. No PagBank, crie o link usando CRX-000125 como NOME DO PRODUTO, com o mesmo valor.
+   3. Depois do pagamento, confira a notificação no CredX e confirme.
+
+SITUAÇÕES
+   Aguardando confirmação    tudo confere; falta o administrador confirmar
+   Aguardando identificação  não há cobrança correspondente; informe o CRX manualmente
+   Divergência               valor diferente, pagamento em dobro ou cobrança fechada
+   Duplicado                 a transação já foi registrada
+   Ignorado                  remetente não autorizado, status não aprovado ou rejeitado por você
+   Erro                      faltou algum campo; tentado até 5 vezes. O modelo pode ter mudado
+   Conciliado                confirmado e lançado no caixa
+
+TARIFA
+   O CredX quita a parcela pelo valor bruto e guarda tarifa e líquido à parte.
+   A tarifa não é lançada sozinha: registre-a como despesa no Financeiro, se for o caso.
+
+TESTAR COM UM E-MAIL REAL
+   php tests/check_eml.php arquivo.eml   (mostra o que é extraído, sem gravar nada)
+   Não coloque o .eml real no GitHub: ele tem dados pessoais.

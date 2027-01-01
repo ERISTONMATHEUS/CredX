@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 
-$envFile = __DIR__ . '/env.php';
-$env = is_file($envFile) ? require $envFile : [];
+require_once __DIR__ . '/load_env.php';
+$env = credx_env();
 $dbEnv = $env['db'] ?? [];
 
 return [
     'driver'   => 'mysql',
     'host'     => (string) ($dbEnv['host'] ?? '127.0.0.1'),
     'port'     => (int) ($dbEnv['port'] ?? 3306),
-    'database' => (string) ($dbEnv['database'] ?? 'xplus'),
+    'database' => (string) ($dbEnv['database'] ?? 'credx'),
     'username' => (string) ($dbEnv['username'] ?? 'root'),
     'password' => (string) ($dbEnv['password'] ?? ''),
     'charset'  => (string) ($dbEnv['charset'] ?? 'utf8mb4'),

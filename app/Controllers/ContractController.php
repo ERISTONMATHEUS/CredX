@@ -111,7 +111,7 @@ final class ContractController extends BaseController
             flash('success', 'Nova versão de contrato gerada e salva em PDF.');
             redirect('/contracts/' . $contractId);
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
             redirect('/loans/' . (int) $loanId);
         }
     }

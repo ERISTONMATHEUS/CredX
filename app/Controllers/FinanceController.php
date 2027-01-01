@@ -190,7 +190,7 @@ final class FinanceController extends BaseController
                 flash('danger', 'Tipo de movimentação inválido.');
             }
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
         }
 
         redirect('/finance');
@@ -203,7 +203,7 @@ final class FinanceController extends BaseController
             LedgerService::reverseTransaction((int) $id, $reason);
             flash('success', 'Estorno registrado com sucesso no livro de movimentações.');
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
         }
         redirect('/finance');
     }

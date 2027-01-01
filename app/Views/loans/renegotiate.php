@@ -8,9 +8,9 @@
 
 <div class="row g-4">
     <div class="col-12 col-lg-5">
-        <div class="xp-card">
-            <div class="xp-card-header fw-bold">Composição da Dívida Atual</div>
-            <div class="xp-card-body small">
+        <div class="cx-card">
+            <div class="cx-card-header fw-bold">Composição da Dívida Atual</div>
+            <div class="cx-card-body small">
                 <dl class="row mb-0">
                     <dt class="col-7 text-muted">Parcelas em aberto</dt><dd class="col-5 text-end"><?= (int) $debt['open_installments_count'] ?></dd>
                     <dt class="col-7 text-muted">Principal pendente</dt><dd class="col-5 text-end"><?= e(money_from_cents((int) $debt['outstanding_principal_cents'])) ?></dd>
@@ -30,9 +30,9 @@
     </div>
 
     <div class="col-12 col-lg-7">
-        <div class="xp-card">
-            <div class="xp-card-header fw-bold">Novas Condições da Renegociação</div>
-            <div class="xp-card-body">
+        <div class="cx-card">
+            <div class="cx-card-header fw-bold">Novas Condições da Renegociação</div>
+            <div class="cx-card-body">
                 <form method="post" action="<?= e(url('/loans/' . $loan['id'] . '/renegotiate')) ?>" data-confirm="Confirmar renegociação e gerar novo contrato vinculado?" data-loading>
                     <?= csrf_field() ?>
                     <div class="row g-3">

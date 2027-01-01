@@ -62,6 +62,12 @@ final class Router
                     $this->runMiddleware($mw);
                 }
 
+                // Toda gravação autenticada exige perfil com escrita (exceto sair e simular)
+                if ($method === 'POST' && in_array('auth', $route['middlewares'], true)
+                    && $route['pattern'] !== '/logout' && !str_ends_with($route['pattern'], 'simulate')) {
+                    \App\Middleware\AuthMiddleware::requireWriter();
+                }
+
                 [$controllerClass, $action] = $route['handler'];
                 $controller = new $controllerClass();
                 $controller->$action(...array_values($args));

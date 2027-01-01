@@ -8,9 +8,9 @@
 
 <div class="row g-4">
     <div class="col-12 col-lg-6">
-        <div class="xp-card">
-            <div class="xp-card-header fw-bold">Dados da Operação</div>
-            <div class="xp-card-body">
+        <div class="cx-card">
+            <div class="cx-card-header fw-bold">Dados da Operação</div>
+            <div class="cx-card-body">
                 <form method="post" action="<?= e(url('/loans/store')) ?>" id="loanForm" data-loading>
                     <?= csrf_field() ?>
                     <div class="row g-3">
@@ -138,12 +138,12 @@
 
     <!-- Resultado da Simulação -->
     <div class="col-12 col-lg-6">
-        <div class="xp-card h-100">
-            <div class="xp-card-header">
+        <div class="cx-card h-100">
+            <div class="cx-card-header">
                 <span class="fw-bold"><i class="bi bi-table me-2 text-primary"></i>Simulação e Memória de Cálculo</span>
             </div>
-            <div class="xp-card-body" id="simResultBody">
-                <div class="xp-empty-state">
+            <div class="cx-card-body" id="simResultBody">
+                <div class="cx-empty-state">
                     <i class="bi bi-calculator"></i>
                     Clique em <strong>Simular Cronograma</strong> para visualizar juros, valor total e cada parcela antes de salvar.
                 </div>

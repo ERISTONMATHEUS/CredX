@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-$envFile = __DIR__ . '/env.php';
-$env = is_file($envFile) ? require $envFile : [];
+require_once __DIR__ . '/load_env.php';
+$env = credx_env();
 $secEnv = $env['security'] ?? [];
 
 return [
@@ -10,6 +10,7 @@ return [
     'session_lifetime'   => (int) ($secEnv['session_lifetime'] ?? 7200),
     'max_login_attempts' => (int) ($secEnv['max_login_attempts'] ?? 5),
     'lockout_minutes'    => (int) ($secEnv['lockout_minutes'] ?? 15),
+    'setup_key'          => (string) ($secEnv['setup_key'] ?? ''),
     'csrf_token_name'    => '_csrf_token',
     'password_algo'      => PASSWORD_DEFAULT,
     'roles'              => [

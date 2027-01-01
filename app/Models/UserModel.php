@@ -19,7 +19,7 @@ final class UserModel
     public static function find(int $id): ?array
     {
         $pdo = Database::getConnection();
-        $stmt = $pdo->prepare('SELECT id, name, email, role, status, last_login_at, created_at FROM users WHERE id = :id LIMIT 1');
+        $stmt = $pdo->prepare('SELECT id, name, email, role, status, last_login_at, created_at, SHA2(password_hash, 256) AS password_mark FROM users WHERE id = :id LIMIT 1');
         $stmt->execute(['id' => $id]);
         $row = $stmt->fetch();
         return $row ?: null;

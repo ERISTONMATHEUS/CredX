@@ -25,8 +25,8 @@ $exportBase = url('/reports?type=' . urlencode($type) . '&start_date=' . urlenco
     </div>
 </div>
 
-<div class="xp-card mb-4">
-    <div class="xp-card-body">
+<div class="cx-card mb-4">
+    <div class="cx-card-body">
         <form method="get" action="<?= e(url('/reports')) ?>" class="row g-2 align-items-end">
             <div class="col-12 col-md-5">
                 <label class="form-label small fw-semibold">Relatório</label>
@@ -51,8 +51,8 @@ $exportBase = url('/reports?type=' . urlencode($type) . '&start_date=' . urlenco
     </div>
 </div>
 
-<div class="xp-card">
-    <div class="xp-card-header">
+<div class="cx-card">
+    <div class="cx-card-header">
         <div>
             <div class="fw-bold"><?= e($report['title']) ?></div>
             <div class="small text-muted">Período: <?= e($report['period']) ?></div>
@@ -61,7 +61,7 @@ $exportBase = url('/reports?type=' . urlencode($type) . '&start_date=' . urlenco
     </div>
     <div class="table-responsive">
         <?php if (empty($report['rows'])): ?>
-            <div class="xp-empty-state"><i class="bi bi-bar-chart"></i>Nenhum registro encontrado para este relatório no período selecionado.</div>
+            <div class="cx-empty-state"><i class="bi bi-bar-chart"></i>Nenhum registro encontrado para este relatório no período selecionado.</div>
         <?php else: ?>
             <table class="table table-striped table-hover mb-0 small">
                 <thead>
@@ -83,7 +83,7 @@ $exportBase = url('/reports?type=' . urlencode($type) . '&start_date=' . urlenco
             </table>
         <?php endif; ?>
     </div>
-    <div class="xp-card-body border-top bg-light fw-semibold small">
+    <div class="cx-card-body border-top bg-light fw-semibold small">
         <?= e($report['summary']) ?>
     </div>
 </div>

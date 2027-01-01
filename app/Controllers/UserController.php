@@ -24,8 +24,8 @@ final class UserController extends BaseController
         $password = (string) ($_POST['password'] ?? '');
         $role = (string) ($_POST['role'] ?? 'operator');
 
-        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
-            flash('danger', 'Informe nome, e-mail válido e senha com ao menos 8 caracteres.');
+        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($password, 'UTF-8') < 12) {
+            flash('danger', 'Informe nome, e-mail válido e senha com ao menos 12 caracteres.');
             redirect('/users');
         }
 
@@ -66,8 +66,8 @@ final class UserController extends BaseController
 
         UserModel::updateStatusAndRole($userId, $name, $role, $status);
         if ($newPassword !== '') {
-            if (strlen($newPassword) < 8) {
-                flash('danger', 'A nova senha deve possuir ao menos 8 caracteres.');
+            if (mb_strlen($newPassword, 'UTF-8') < 12) {
+                flash('danger', 'A nova senha deve possuir ao menos 12 caracteres.');
                 redirect('/users');
             }
             UserModel::updatePassword($userId, $newPassword);

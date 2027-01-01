@@ -1,6 +1,6 @@
 # CredX — ERP Financeiro de Gestão de Empréstimos
 
-O **CredX** é um sistema web completo em **PHP 8.2+ (MVC)** e **MySQL 8 / MariaDB**, projetado para administração profissional de operações de empréstimos com capital próprio, compatível com hospedagem compartilhada (incluindo **ProFreeHost**) e instalável como **PWA**.
+O **CredX** é um sistema web completo em **PHP 8.2+ (MVC)** e **MySQL 8 / MariaDB**, projetado para administração profissional de operações de empréstimos com capital próprio, compatível com hospedagem compartilhada (Apache ou LiteSpeed) e instalável como **PWA**.
 
 ---
 
@@ -20,7 +20,7 @@ O **CredX** é um sistema web completo em **PHP 8.2+ (MVC)** e **MySQL 8 / Maria
 ## 2. Estrutura de Pastas
 
 ```text
-/xplus
+/credx
 ├── app/
 │   ├── Controllers/
 │   ├── Helpers/
@@ -39,7 +39,6 @@ O **CredX** é um sistema web completo em **PHP 8.2+ (MVC)** e **MySQL 8 / Maria
 │   └── seeds/demo_seed.sql
 ├── public/
 │   ├── assets/
-│   ├── check_env.php
 │   ├── index.php
 │   ├── manifest.json
 │   ├── offline.html
@@ -56,23 +55,19 @@ O **CredX** é um sistema web completo em **PHP 8.2+ (MVC)** e **MySQL 8 / Maria
 
 ---
 
-## 3. Instalação no ProFreeHost (Passo a Passo)
+## 3. Instalação
 
-1. **Criar o Banco de Dados**:
-   - No painel do ProFreeHost (VistaPanel), acesse **MySQL Databases**, crie o banco (ex: `if0_xxxxx_xplus`) e anote `Host`, `Database`, `Username` e `Password`.
-2. **Importar o Schema SQL**:
-   - Abra o **phpMyAdmin**, selecione o banco criado e importe o arquivo `database/install.sql`.
-   - *(Opcional — apenas ambiente de testes)*: importe `database/seeds/demo_seed.sql` para carregar dois clientes marcados como `[DEMO]`.
-3. **Configurar Credenciais**:
-   - Copie `config/env.example.php` para `config/env.php` e preencha os dados reais do MySQL.
-   - Defina `'debug' => false` e `'force_https' => true` (quando o SSL estiver ativo).
-4. **Enviar Arquivos via FTP / File Manager**:
-   - Envie toda a pasta `xplus` (ou seu conteúdo) para dentro de `/htdocs/` no servidor ProFreeHost.
-   - Os arquivos `.htaccess` na raiz e nos diretórios internos bloqueiam automaticamente o acesso HTTP direto a `app/`, `config/`, `database/`, `routes/`, `storage/` e `tests/`.
-5. **Verificar Compatibilidade do Servidor**:
-   - Antes de finalizar, habilite temporariamente `'enable_install_check' => true` em `config/env.php`, acesse `https://seudominio/check_env.php` para confirmar as versões reais de PHP e MySQL e depois volte para `false`.
-6. **Criar o Administrador Principal (`/setup`)**:
-   - Acesse a URL do sistema. Como a tabela `users` inicia vazia, o CredX abrirá automaticamente a tela `/setup` para cadastrar o administrador com senha forte e informar o capital inicial em caixa.
+Requisitos: PHP 8.2+ com `pdo_mysql`, `mbstring`, `openssl` e `iconv`; MySQL 8 ou MariaDB 10.4+; HTTPS na hospedagem.
+
+1. Crie um banco MySQL no painel da hospedagem e importe `database/install.sql` pelo phpMyAdmin.
+2. Copie `config/env.example.php` para `config/env.php` e preencha os dados do banco e a `setup_key`.
+   Recomendado: renomeie para `credx-env.php` e mova para a pasta acima do sistema (veja `SEGURANCA.txt`).
+3. Envie os arquivos para a pasta pública (`public_html`), ative o SSL e use `'force_https' => true`.
+4. Abra o site e crie o administrador em `/setup`, informando a `setup_key`.
+5. Agende `cron/backup.php` uma vez por dia, se a hospedagem oferecer Cron Jobs.
+
+Para testar no computador, use o XAMPP com `'env' => 'local'` e somente dados fictícios.
+O leitor de e-mails do PagBank está documentado em `integrations/pagbank-email/LEIA-ME.txt`.
 
 ---
 

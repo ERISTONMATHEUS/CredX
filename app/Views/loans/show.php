@@ -60,8 +60,8 @@ $totalPaid = array_sum(array_map(fn($r) => (int) $r['paid_total_cents'], $instal
 </div>
 
 <!-- Barra de Fluxo Operacional -->
-<div class="xp-card mb-4">
-    <div class="xp-card-body py-3">
+<div class="cx-card mb-4">
+    <div class="cx-card-body py-3">
         <div class="row text-center small g-2">
             <div class="col-6 col-md-3">
                 <div class="p-2 rounded border <?= $loan['status'] !== 'cancelled' ? 'bg-primary-subtle border-primary' : '' ?>">
@@ -93,21 +93,21 @@ $totalPaid = array_sum(array_map(fn($r) => (int) $r['paid_total_cents'], $instal
 
 <!-- Resumo do Contrato -->
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3"><div class="xp-mini-stat"><div class="xp-mini-stat-label">Principal Aprovado</div><div class="xp-mini-stat-value text-primary"><?= e(money_from_cents((int) $loan['approved_amount_cents'])) ?></div></div></div>
-    <div class="col-6 col-md-3"><div class="xp-mini-stat"><div class="xp-mini-stat-label">Total Contratado</div><div class="xp-mini-stat-value"><?= e(money_from_cents($totalContracted)) ?></div></div></div>
-    <div class="col-6 col-md-3"><div class="xp-mini-stat"><div class="xp-mini-stat-label">Total Já Pago</div><div class="xp-mini-stat-value text-success"><?= e(money_from_cents($totalPaid)) ?></div></div></div>
-    <div class="col-6 col-md-3"><div class="xp-mini-stat"><div class="xp-mini-stat-label">Condição / Taxa</div><div class="xp-mini-stat-value" style="font-size:1rem;"><?= e(calculation_mode_label($loan['calculation_mode'])) ?> &bull; <?= e(format_percent($loan['interest_rate'], 2)) ?></div></div></div>
+    <div class="col-6 col-md-3"><div class="cx-mini-stat"><div class="cx-mini-stat-label">Principal Aprovado</div><div class="cx-mini-stat-value text-primary"><?= e(money_from_cents((int) $loan['approved_amount_cents'])) ?></div></div></div>
+    <div class="col-6 col-md-3"><div class="cx-mini-stat"><div class="cx-mini-stat-label">Total Contratado</div><div class="cx-mini-stat-value"><?= e(money_from_cents($totalContracted)) ?></div></div></div>
+    <div class="col-6 col-md-3"><div class="cx-mini-stat"><div class="cx-mini-stat-label">Total Já Pago</div><div class="cx-mini-stat-value text-success"><?= e(money_from_cents($totalPaid)) ?></div></div></div>
+    <div class="col-6 col-md-3"><div class="cx-mini-stat"><div class="cx-mini-stat-label">Condição / Taxa</div><div class="cx-mini-stat-value" style="font-size:1rem;"><?= e(calculation_mode_label($loan['calculation_mode'])) ?> &bull; <?= e(format_percent($loan['interest_rate'], 2)) ?></div></div></div>
 </div>
 
 <!-- Parcelas -->
-<div class="xp-card mb-4">
-    <div class="xp-card-header">
+<div class="cx-card mb-4">
+    <div class="cx-card-header">
         <span class="fw-bold"><i class="bi bi-calendar3 me-2 text-primary"></i>Cronograma de Parcelas</span>
         <span class="small text-muted">Multa: <?= e(format_percent($loan['late_fee_rate'])) ?> | Mora/dia: <?= e(format_percent($loan['daily_late_interest_rate'], 4)) ?></span>
     </div>
     <div class="table-responsive">
         <?php if (empty($installments)): ?>
-            <div class="xp-empty-state"><i class="bi bi-calendar"></i>As parcelas serão geradas após a aprovação da operação.</div>
+            <div class="cx-empty-state"><i class="bi bi-calendar"></i>As parcelas serão geradas após a aprovação da operação.</div>
         <?php else: ?>
             <table class="table table-hover mb-0 small">
                 <thead>
@@ -157,9 +157,9 @@ $totalPaid = array_sum(array_map(fn($r) => (int) $r['paid_total_cents'], $instal
 <!-- Contratos, Pagamentos e Memória de Cálculo -->
 <div class="row g-3">
     <div class="col-12 col-lg-6">
-        <div class="xp-card h-100">
-            <div class="xp-card-header fw-bold">Contratos Gerados e Renegociações</div>
-            <div class="xp-card-body small">
+        <div class="cx-card h-100">
+            <div class="cx-card-header fw-bold">Contratos Gerados e Renegociações</div>
+            <div class="cx-card-body small">
                 <?php if (empty($contracts)): ?>
                     <p class="text-muted mb-2">Nenhum contrato gerado ainda.</p>
                 <?php else: ?>
@@ -191,9 +191,9 @@ $totalPaid = array_sum(array_map(fn($r) => (int) $r['paid_total_cents'], $instal
     </div>
 
     <div class="col-12 col-lg-6">
-        <div class="xp-card h-100">
-            <div class="xp-card-header fw-bold">Memória de Cálculo e Recebimentos</div>
-            <div class="xp-card-body small">
+        <div class="cx-card h-100">
+            <div class="cx-card-header fw-bold">Memória de Cálculo e Recebimentos</div>
+            <div class="cx-card-body small">
                 <?php if (!empty($memory['formula'])): ?>
                     <div class="p-2 bg-light rounded border mb-3">
                         <div><strong>Fórmula:</strong> <?= e($memory['formula']) ?></div>

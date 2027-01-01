@@ -121,6 +121,7 @@ final class AuthService
         session_regenerate_id(true);
         $_SESSION['_csrf_token'] = bin2hex(random_bytes(32));
         $_SESSION['last_activity'] = time();
+        $_SESSION['password_mark'] = (string) (\App\Models\UserModel::find((int) $user['id'])['password_mark'] ?? '');
         $_SESSION['auth_user'] = [
             'id'    => (int) $user['id'],
             'name'  => (string) $user['name'],

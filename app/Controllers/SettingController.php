@@ -5,6 +5,7 @@ namespace App\Controllers;
 
 use App\Models\SettingModel;
 use App\Services\AuditService;
+use App\Services\BackupService;
 
 final class SettingController extends BaseController
 {
@@ -18,6 +19,19 @@ final class SettingController extends BaseController
             'settings'    => $settings,
             'clausesText' => is_array($clauses) ? implode("\n", $clauses) : '',
         ]);
+    }
+
+    public function backup(): void
+    {
+        $file = BackupService::create();
+        AuditService::log('backup_downloaded', 'settings', 'global', 'Backup do banco de dados baixado');
+        header('Content-Type: application/gzip');
+        header('Content-Disposition: attachment; filename="credx-backup-' . date('Y-m-d_Hi') . '.sql.gz"');
+        header('Content-Length: ' . (string) filesize($file));
+        header('Cache-Control: no-store');
+        readfile($file);
+        @unlink($file);
+        exit;
     }
 
     public function update(): void

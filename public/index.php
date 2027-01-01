@@ -22,7 +22,8 @@ spl_autoload_register(static function (string $class): void {
 
 require_once CREDX_ROOT . '/app/Helpers/functions.php';
 
-if (!is_file(CREDX_ROOT . '/config/env.php')) {
+require_once CREDX_ROOT . '/config/load_env.php';
+if (credx_env_file() === null) {
     http_response_code(503);
     echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instalação Pendente — CredX</title></head><body style="font-family:sans-serif;background:#F8FAFC;color:#1E293B;padding:2rem;"><div style="max-width:560px;margin:2rem auto;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:1.75rem;"><h1 style="margin-top:0;color:#1E3A8A;font-size:1.3rem;">CredX — Configuração do Banco Pendente</h1><p>O arquivo <code>config/env.php</code> ainda não foi criado.</p><ol style="line-height:1.7;"><li>Copie <code>config/env.example.php</code> para <code>config/env.php</code>.</li><li>Preencha <strong>host</strong>, <strong>database</strong>, <strong>username</strong> e <strong>password</strong> do MySQL da hospedagem.</li><li>Importe <code>database/install.sql</code> no phpMyAdmin.</li><li>Recarregue esta página para acessar o assistente <code>/setup</code>.</li></ol></div></body></html>';
     exit;
@@ -68,7 +69,7 @@ set_exception_handler(static function (\Throwable $e): void {
     }
 });
 
-// Resolve URI relativa removendo o base_path() para suportar subpastas no ProFreeHost
+// Resolve URI relativa removendo o base_path() para funcionar em subpasta (ex.: http://localhost/credx)
 $requestPath = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 $base = base_path();
 if ($base !== '' && str_starts_with($requestPath, $base)) {

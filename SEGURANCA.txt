@@ -1,0 +1,35 @@
+CREDX - GUIA DE SEGURANÇA
+
+ONDE FICA CADA SEGREDO
+  Senha do banco, setup_key, webhook_secret ------------------> arquivo de configuração do CredX
+  CREDX_SECRET (igual ao webhook_secret) ------------------> Propriedades do script, no Google
+  Cópia de todos ------------------------------------------> gerenciador de senhas (Bitwarden, por exemplo)
+Nunca coloque segredos no GitHub, em conversa, e-mail, WhatsApp, print ou dentro do Codigo.gs.
+
+NA HOSPEDAGEM
+  1. Renomeie config/env.php para credx-env.php e mova para a pasta ACIMA do CredX
+     (na Hostinger, ao lado de public_html). Assim ele fica fora da área publicada.
+     O CredX encontra o arquivo sozinho. Se a hospedagem não permitir, mantenha em config/env.php.
+  2. Gere um valor diferente para cada segredo, com o gerador do gerenciador de senhas.
+  3. Ative o SSL e mantenha force_https = true, debug = false, env = production.
+  4. Crie o administrador em /setup usando a setup_key.
+  5. Confira no navegador: SEUDOMINIO/config/env.php e SEUDOMINIO/database/install.sql
+     devem mostrar erro 403. Se abrirem, tire o site do ar e peça ajuda.
+
+CONTAS
+  - Um usuário para cada pessoa, com o menor perfil necessário. Só uma ou duas como Administrador.
+  - Verificação em duas etapas em: Gmail, GitHub, hospedagem e PagBank.
+  - Repositório do GitHub privado.
+  - Saiu alguém da equipe? Desative o usuário no mesmo dia.
+
+BACKUP
+  - O arquivo contém CPF e dados financeiros. Guarde em local protegido, nunca em link público.
+
+SE UM SEGREDO VAZAR
+  Senha do banco: troque no painel da hospedagem e no arquivo de configuração.
+  webhook_secret: troque no CredX e em CREDX_SECRET ao mesmo tempo.
+  Senha de usuário: troque em Usuários. As sessões abertas caem na hora.
+  Apagar do GitHub ou da conversa não basta: o valor precisa ser trocado.
+
+USO NO PC (XAMPP)
+  O banco do XAMPP vem sem senha: use somente dados fictícios.

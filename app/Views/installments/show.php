@@ -15,15 +15,24 @@ $canPay = ($installment['loan_status'] === 'active') && ($ch['total_updated_due_
             <?php if ($ch['days_overdue'] > 0): ?><span class="text-danger fw-semibold">(<?= (int) $ch['days_overdue'] ?> dias em atraso)</span><?php endif; ?>
         </div>
     </div>
-    <a href="<?= e(url('/loans/' . $installment['loan_id'])) ?>" class="btn btn-outline-secondary btn-sm">Ir para Contrato</a>
+    <div class="d-flex gap-2">
+        <?php if ($canPay && (current_user()['role'] ?? '') !== 'viewer'): ?>
+        <form method="post" action="<?= e(url('/charges/store')) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="installment_id" value="<?= (int) $installment['id'] ?>">
+            <button class="btn btn-primary btn-sm">Gerar cobrança</button>
+        </form>
+        <?php endif; ?>
+        <a href="<?= e(url('/loans/' . $installment['loan_id'])) ?>" class="btn btn-outline-secondary btn-sm">Ir para Contrato</a>
+    </div>
 </div>
 
 <div class="row g-4">
     <!-- Composição Atualizada da Parcela -->
     <div class="col-12 col-lg-5">
-        <div class="xp-card mb-3">
-            <div class="xp-card-header fw-bold">Composição Atualizada do Saldo</div>
-            <div class="xp-card-body small">
+        <div class="cx-card mb-3">
+            <div class="cx-card-header fw-bold">Composição Atualizada do Saldo</div>
+            <div class="cx-card-body small">
                 <dl class="row mb-0">
                     <dt class="col-7 text-muted">Valor Original</dt><dd class="col-5 text-end"><?= e(money_from_cents((int) $installment['original_amount_cents'])) ?></dd>
                     <dt class="col-7 text-muted">Principal Pendente</dt><dd class="col-5 text-end"><?= e(money_from_cents((int) $ch['remaining_principal_cents'])) ?></dd>
@@ -47,9 +56,9 @@ $canPay = ($installment['loan_status'] === 'active') && ($ch['total_updated_due_
     <!-- Formulário de Recebimento (Total ou Parcial) -->
     <div class="col-12 col-lg-7">
         <?php if ($canPay): ?>
-        <div class="xp-card mb-4">
-            <div class="xp-card-header fw-bold text-primary"><i class="bi bi-cash-coin me-2"></i>Registrar Recebimento (Total ou Parcial)</div>
-            <div class="xp-card-body">
+        <div class="cx-card mb-4">
+            <div class="cx-card-header fw-bold text-primary"><i class="bi bi-cash-coin me-2"></i>Registrar Recebimento (Total ou Parcial)</div>
+            <div class="cx-card-body">
                 <form method="post" action="<?= e(url('/installments/' . $installment['id'] . '/pay')) ?>" data-confirm="Confirma o registro deste recebimento no caixa?" data-loading>
                     <?= csrf_field() ?>
                     <input type="hidden" name="redirect_to" value="<?= e('/installments/' . $installment['id']) ?>">
@@ -92,11 +101,11 @@ $canPay = ($installment['loan_status'] === 'active') && ($ch['total_updated_due_
         <?php endif; ?>
 
         <!-- Histórico de Pagamentos da Parcela -->
-        <div class="xp-card">
-            <div class="xp-card-header fw-bold">Pagamentos Registrados nesta Parcela</div>
+        <div class="cx-card">
+            <div class="cx-card-header fw-bold">Pagamentos Registrados nesta Parcela</div>
             <div class="table-responsive">
                 <?php if (empty($payments)): ?>
-                    <div class="xp-empty-state"><i class="bi bi-receipt"></i>Nenhum pagamento lançado para esta parcela.</div>
+                    <div class="cx-empty-state"><i class="bi bi-receipt"></i>Nenhum pagamento lançado para esta parcela.</div>
                 <?php else: ?>
                     <table class="table table-sm mb-0 small">
                         <thead><tr><th>Código</th><th>Data</th><th>Rateio (Princ / Juros / Enc.)</th><th>Responsável</th><th class="text-end">Valor</th><th></th></tr></thead>

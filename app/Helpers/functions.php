@@ -107,6 +107,24 @@ function redirect(string $path): never
     exit;
 }
 
+/** Mensagem segura para a tela: erros de banco vão para o log, nunca para o usuário. */
+function safe_error(\Throwable $e): string
+{
+    for ($cause = $e; $cause !== null; $cause = $cause->getPrevious()) {
+        if ($cause instanceof \PDOException || $cause instanceof \Error) {
+            app_log('error', $e->getMessage(), ['file' => $e->getFile(), 'line' => $e->getLine()]);
+            return 'Erro interno. A operação não foi concluída.';
+        }
+    }
+    return $e->getMessage();
+}
+
+/** Aceita apenas caminhos internos, para um formulário nunca levar a outro site. */
+function internal_path(mixed $path, string $default): string
+{
+    return is_string($path) && preg_match('#^/(?![/\\\\])[^\\\\\x00-\x1F]*$#', $path) ? $path : $default;
+}
+
 function json_response(array $data, int $status = 200): never
 {
     http_response_code($status);
@@ -154,7 +172,7 @@ function get_flashes(): array
 
 function set_old_input(array $data): void
 {
-    unset($data['password'], $data['password_confirmation'], $data['_csrf_token']);
+    unset($data['setup_key'], $data['password'], $data['password_confirmation'], $data['_csrf_token']);
     $_SESSION['_old_input'] = $data;
 }
 

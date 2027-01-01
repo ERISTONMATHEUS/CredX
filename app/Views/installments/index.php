@@ -5,8 +5,8 @@
     </div>
 </div>
 
-<div class="xp-card mb-4">
-    <div class="xp-card-body">
+<div class="cx-card mb-4">
+    <div class="cx-card-body">
         <form method="get" action="<?= e(url('/installments')) ?>" class="row g-2 align-items-end">
             <div class="col-12 col-md-4">
                 <label class="form-label small fw-semibold">Buscar (Contrato, Cliente, CPF)</label>
@@ -38,10 +38,10 @@
     </div>
 </div>
 
-<div class="xp-card">
+<div class="cx-card">
     <div class="table-responsive">
         <?php if (empty($result['items'])): ?>
-            <div class="xp-empty-state"><i class="bi bi-calendar2-check"></i>Nenhuma parcela encontrada para os filtros selecionados.</div>
+            <div class="cx-empty-state"><i class="bi bi-calendar2-check"></i>Nenhuma parcela encontrada para os filtros selecionados.</div>
         <?php else: ?>
             <table class="table table-hover mb-0 small">
                 <thead>

@@ -1,0 +1,87 @@
+Delivered-To: vendedor@example.com
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@mkt.pagbank.com.br header.s=s1 header.b=AAAA;
+       dmarc=pass header.from=mkt.pagbank.com.br
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@mkt.pagbank.com.br header.s=s1 header.b=AAAA;
+       dkim=pass header.i=@s13.example.com header.s=s2 header.b="B/Zr";
+       spf=pass (google.com: domain of bounce@bounce.mkt.pagbank.com.br designates 192.0.2.1 as permitted sender) smtp.mailfrom=bounce@bounce.mkt.pagbank.com.br;
+       dmarc=pass (p=REJECT sp=REJECT dis=NONE) header.from=mkt.pagbank.com.br
+From: "PagBank" <informe@mkt.pagbank.com.br>
+To: <vendedor@example.com>
+Subject: =?UTF-8?Q?Notifica=C3=A7=C3=A3o_de_pagamento_aprovado_com_Pix?=
+Date: Thu, 31 Dec 2026 17:30:00 -0600
+MIME-Version: 1.0
+Reply-To: "PagBank" <contato@pagbank.com.br>
+Message-ID: <amostra-ficticia-1@example.local>
+Content-Type: multipart/alternative;
+	boundary="lFICTICIO=_?:"
+
+This is a multi-part message in MIME format.
+
+--lFICTICIO=_?:
+Content-Type: text/plain;
+	charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+
+
+ 
+ 
+PagamentoAprovado! 👏
+
+PagamentoAprovado! 👏
+
+Olá, JOÃO VENDEDOR DE TESTE
+
+O pagamento de R$  150,00 via Pix foi aprovado! Agora, você pode seguir com o pedido.
+
+Status:Aprovada
+Pagador:Maria Conceição d'Ávila
+Identificador:PAG175aa000000aa000a00a0000000a000a0
+Código:0ABC1D2E3F4051627384950A1B2C3D4E
+CPF/CNPJ:***.000.111-**
+Email do comprador:maria.teste@example.com
+Banco Pagador:BANCO FICTÍCIO IP LTDA.
+
+ProdutoValor
+CRX-000125 R$  150,00
+1un.
+
+Subtotal1 itensR$  150,00
+Valor da TarifaR$  1,49
+Total LíquidoR$  148,51
+
+Todas as informações sobre essa transação estão disponíveis, acesse a página “Meu Negócio” em sua área logada PagBank.
+
+https://example.com/?qs=x 
+
+Clique aqui
+
+--lFICTICIO=_?:
+Content-Type: text/html;
+	charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+<html>
+<head>
+</head>
+<body>
+  <!doctype html>
+<html lang="und"><head><title><p>Pagamento<br/>
+<!-- -->Aprovado! 👏</p></title>
+<!--[if !mso]><!--><meta http-equiv="X-UA-Compatible" content="IE=edge"><!--<![endif]-->
+<style type="text/css">p { margin:13px 0; }</style></head><body>
+<!--[if mso | IE]><table><tr><td><![endif]-->
+<div><p>Pagamento<br/>
+<!-- -->Aprovado! 👏</p></div><div>Olá, JOÃO VENDEDOR DE TESTE</div>
+<div>O pagamento de R$  150,00 via Pix foi aprovado! Agora, você pode seguir com o pedido.</div>
+<table><tr style="font-size:14px"><td class="stylized-link"><strong style="padding-right:8px">Status:</strong><span style="color:#666">Aprovada</span></td></tr><tr style="font-size:14px"><td class="stylized-link"><strong style="padding-right:8px">Pagador:</strong><span style="color:#666">Maria Conceição d'Ávila</span></td></tr><tr style="font-size:14px"><td class="stylized-link"><strong style="padding-right:8px">Identificador:</strong><span style="color:#666">PAG175aa000000aa000a00a0000000a000a0</span></td></tr><tr style="font-size:14px"><td class="stylized-link"><strong style="padding-right:8px">Código:</strong><span style="color:#666">0ABC1D2E3F4051627384950A1B2C3D4E</span></td></tr><tr style="font-size:14px"><td class="stylized-link"><strong style="padding-right:8px">CPF/CNPJ:</strong><span style="color:#666">***.000.111-**</span></td></tr><tr style="font-size:14px"><td class="stylized-link"><strong style="padding-right:8px">Email do comprador:</strong><span style="color:#666">maria.teste@example.com</span></td></tr><tr style="font-size:14px"><td class="stylized-link"><strong style="padding-right:8px">Banco Pagador:</strong><span style="color:#666">BANCO FICTÍCIO IP LTDA.</span></td></tr></table>
+<table><tr><th><mj-text>Produto</mj-text></th><th><mj-text>Valor</mj-text></th></tr><tr><td rowspan="1"><mj-text>CRX-000125 </mj-text></td><td rowspan="2"><mj-text>R$  150,00</mj-text></td></tr><tr><td><mj-text>1un.</mj-text></td></tr></table>
+<table><tr><td>Subtotal<!-- --> <mj-text>1 itens</mj-text></td><td align="right"><b>R$  150,00</b></td></tr><tr><td>Valor da Tarifa<!-- --> </td><td align="right"><b>R$  1,49</b></td></tr><tr><td>Total Líquido<!-- --> </td><td align="right"><b>R$  148,51</b></td></tr></table>
+<!--[if mso | IE]></td></tr></table><![endif]-->
+<div><p>Todas as informações sobre essa transação estão disponíveis</p></div></body></html>
+</body>
+</html>
+
+--lFICTICIO=_?:--

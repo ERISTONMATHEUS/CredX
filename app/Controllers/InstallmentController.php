@@ -74,10 +74,10 @@ final class InstallmentController extends BaseController
             );
             flash('success', 'Recebimento de ' . money_from_cents($amountCents) . ' registrado no livro de movimentações.');
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
         }
 
-        $redirectTo = (string) ($_POST['redirect_to'] ?? '/installments/' . $instId);
+        $redirectTo = internal_path($_POST['redirect_to'] ?? null, '/installments/' . $instId);
         redirect($redirectTo);
     }
 
@@ -85,13 +85,13 @@ final class InstallmentController extends BaseController
     {
         $pid = (int) $paymentId;
         $reason = trim((string) ($_POST['reason'] ?? ''));
-        $redirectTo = (string) ($_POST['redirect_to'] ?? '/installments');
+        $redirectTo = internal_path($_POST['redirect_to'] ?? null, '/installments');
 
         try {
             PaymentService::reversePayment($pid, $reason);
             flash('success', 'Pagamento estornado contabilmente com sucesso.');
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
         }
 
         redirect($redirectTo);

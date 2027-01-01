@@ -6,8 +6,8 @@
     <a href="<?= e(url('/loans/create')) ?>" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Simular &amp; Novo Empréstimo</a>
 </div>
 
-<div class="xp-card mb-4">
-    <div class="xp-card-body">
+<div class="cx-card mb-4">
+    <div class="cx-card-body">
         <form method="get" action="<?= e(url('/loans')) ?>" class="row g-2 align-items-end">
             <div class="col-12 col-md-6">
                 <label class="form-label small fw-semibold">Buscar por Código, Cliente ou CPF</label>
@@ -33,10 +33,10 @@
     </div>
 </div>
 
-<div class="xp-card">
+<div class="cx-card">
     <div class="table-responsive">
         <?php if (empty($result['items'])): ?>
-            <div class="xp-empty-state"><i class="bi bi-cash-coin"></i>Nenhum empréstimo encontrado.</div>
+            <div class="cx-empty-state"><i class="bi bi-cash-coin"></i>Nenhum empréstimo encontrado.</div>
         <?php else: ?>
             <table class="table table-hover mb-0">
                 <thead>

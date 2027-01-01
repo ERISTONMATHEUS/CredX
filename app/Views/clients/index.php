@@ -6,8 +6,8 @@
     <a href="<?= e(url('/clients/create')) ?>" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Novo Cliente</a>
 </div>
 
-<div class="xp-card mb-4">
-    <div class="xp-card-body">
+<div class="cx-card mb-4">
+    <div class="cx-card-body">
         <form method="get" action="<?= e(url('/clients')) ?>" class="row g-2 align-items-end">
             <div class="col-12 col-md-6">
                 <label class="form-label small fw-semibold">Pesquisar por Nome, CPF ou WhatsApp</label>
@@ -28,10 +28,10 @@
     </div>
 </div>
 
-<div class="xp-card">
+<div class="cx-card">
     <div class="table-responsive">
         <?php if (empty($result['items'])): ?>
-            <div class="xp-empty-state">
+            <div class="cx-empty-state">
                 <i class="bi bi-people"></i>
                 Nenhum cliente encontrado para os filtros atuais.
             </div>
@@ -88,7 +88,7 @@
         <?php endif; ?>
     </div>
     <?php if ($result['total_pages'] > 1): ?>
-    <div class="xp-card-body border-top d-flex justify-content-between align-items-center small">
+    <div class="cx-card-body border-top d-flex justify-content-between align-items-center small">
         <span>Total: <?= (int) $result['total'] ?> clientes</span>
         <nav>
             <ul class="pagination pagination-sm mb-0">

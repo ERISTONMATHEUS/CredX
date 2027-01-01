@@ -12,30 +12,30 @@
 <!-- Resumo Financeiro do Cliente -->
 <div class="row g-3 mb-4">
     <div class="col-12 col-md-4">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Saldo Pendente Total</div>
-            <div class="xp-mini-stat-value text-primary"><?= e(money_from_cents($pendingTotalCents)) ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Saldo Pendente Total</div>
+            <div class="cx-mini-stat-value text-primary"><?= e(money_from_cents($pendingTotalCents)) ?></div>
         </div>
     </div>
     <div class="col-12 col-md-4">
-        <div class="xp-mini-stat <?= $overdueCount > 0 ? 'border-danger bg-danger-subtle' : '' ?>">
-            <div class="xp-mini-stat-label">Em Atraso (<?= (int) $overdueCount ?> parcelas)</div>
-            <div class="xp-mini-stat-value text-danger"><?= e(money_from_cents($overdueTotalCents)) ?></div>
+        <div class="cx-mini-stat <?= $overdueCount > 0 ? 'border-danger bg-danger-subtle' : '' ?>">
+            <div class="cx-mini-stat-label">Em Atraso (<?= (int) $overdueCount ?> parcelas)</div>
+            <div class="cx-mini-stat-value text-danger"><?= e(money_from_cents($overdueTotalCents)) ?></div>
         </div>
     </div>
     <div class="col-12 col-md-4">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Contratos Vinculados</div>
-            <div class="xp-mini-stat-value"><?= count($loans) ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Contratos Vinculados</div>
+            <div class="cx-mini-stat-value"><?= count($loans) ?></div>
         </div>
     </div>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-12 col-lg-5">
-        <div class="xp-card h-100">
-            <div class="xp-card-header fw-bold">Dados Cadastrais</div>
-            <div class="xp-card-body small">
+        <div class="cx-card h-100">
+            <div class="cx-card-header fw-bold">Dados Cadastrais</div>
+            <div class="cx-card-body small">
                 <dl class="row mb-0">
                     <dt class="col-5 text-muted">RG</dt><dd class="col-7"><?= e($client['rg'] ?: '—') ?></dd>
                     <dt class="col-5 text-muted">Nascimento</dt><dd class="col-7"><?= e(format_date($client['birth_date'])) ?></dd>
@@ -54,11 +54,11 @@
     </div>
 
     <div class="col-12 col-lg-7">
-        <div class="xp-card h-100">
-            <div class="xp-card-header fw-bold">Empréstimos Vinculados</div>
+        <div class="cx-card h-100">
+            <div class="cx-card-header fw-bold">Empréstimos Vinculados</div>
             <div class="table-responsive">
                 <?php if (empty($loans)): ?>
-                    <div class="xp-empty-state"><i class="bi bi-cash-coin"></i>Nenhum empréstimo registrado para este cliente.</div>
+                    <div class="cx-empty-state"><i class="bi bi-cash-coin"></i>Nenhum empréstimo registrado para este cliente.</div>
                 <?php else: ?>
                     <table class="table table-hover mb-0 small">
                         <thead><tr><th>Código</th><th>Data</th><th>Principal</th><th>Modalidade</th><th>Situação</th><th></th></tr></thead>
@@ -83,11 +83,11 @@
 
 <div class="row g-3">
     <div class="col-12 col-lg-6">
-        <div class="xp-card">
-            <div class="xp-card-header fw-bold">Parcelas Pendentes</div>
+        <div class="cx-card">
+            <div class="cx-card-header fw-bold">Parcelas Pendentes</div>
             <div class="table-responsive">
                 <?php if (empty($openInstallments)): ?>
-                    <div class="xp-empty-state"><i class="bi bi-check2-circle"></i>Nenhuma parcela pendente.</div>
+                    <div class="cx-empty-state"><i class="bi bi-check2-circle"></i>Nenhuma parcela pendente.</div>
                 <?php else: ?>
                     <table class="table table-sm mb-0 small">
                         <thead><tr><th>Contrato</th><th>Parc.</th><th>Vencimento</th><th>Status</th><th class="text-end">Atualizado</th><th></th></tr></thead>
@@ -110,11 +110,11 @@
     </div>
 
     <div class="col-12 col-lg-6">
-        <div class="xp-card">
-            <div class="xp-card-header fw-bold">Histórico de Pagamentos</div>
+        <div class="cx-card">
+            <div class="cx-card-header fw-bold">Histórico de Pagamentos</div>
             <div class="table-responsive">
                 <?php if (empty($payments)): ?>
-                    <div class="xp-empty-state"><i class="bi bi-receipt"></i>Nenhum pagamento registrado ainda.</div>
+                    <div class="cx-empty-state"><i class="bi bi-receipt"></i>Nenhum pagamento registrado ainda.</div>
                 <?php else: ?>
                     <table class="table table-sm mb-0 small">
                         <thead><tr><th>Código</th><th>Data</th><th>Contrato</th><th>Meio</th><th class="text-end">Valor</th></tr></thead>

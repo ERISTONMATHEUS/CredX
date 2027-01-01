@@ -11,30 +11,30 @@
 <!-- Separação Contábil Rigorosa -->
 <div class="row g-3 mb-4">
     <div class="col-12 col-md-4 col-lg-3">
-        <div class="xp-kpi-card xp-kpi-green h-100">
-            <div class="xp-kpi-label">Saldo Atual em Caixa</div>
-            <div class="xp-kpi-value mt-1"><?= e(money_from_cents((int) $summary['cash_balance_cents'])) ?></div>
+        <div class="cx-kpi-card cx-kpi-green h-100">
+            <div class="cx-kpi-label">Saldo Atual em Caixa</div>
+            <div class="cx-kpi-value mt-1"><?= e(money_from_cents((int) $summary['cash_balance_cents'])) ?></div>
             <div class="small text-muted mt-1">Exclusivo do livro razão</div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-lg-3">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Principal Emprestado</div>
-            <div class="xp-mini-stat-value text-primary"><?= e(money_from_cents((int) $summary['disbursed_cents'])) ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Principal Emprestado</div>
+            <div class="cx-mini-stat-value text-primary"><?= e(money_from_cents((int) $summary['disbursed_cents'])) ?></div>
             <div class="small text-muted mt-1">Recuperado: <?= e(money_from_cents((int) $summary['principal_recovered_cents'])) ?></div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-lg-3">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Juros Recebidos (Realizado)</div>
-            <div class="xp-mini-stat-value text-success"><?= e(money_from_cents((int) $summary['interest_received_cents'])) ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Juros Recebidos (Realizado)</div>
+            <div class="cx-mini-stat-value text-success"><?= e(money_from_cents((int) $summary['interest_received_cents'])) ?></div>
             <div class="small text-muted mt-1">Previstos em aberto: <?= e(money_from_cents((int) $expectedInterest)) ?></div>
         </div>
     </div>
     <div class="col-12 col-md-12 col-lg-3">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Resultado Realizado (Lucro/Prej.)</div>
-            <div class="xp-mini-stat-value <?= $summary['realized_result_cents'] >= 0 ? 'text-success' : 'text-danger' ?>">
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Resultado Realizado (Lucro/Prej.)</div>
+            <div class="cx-mini-stat-value <?= $summary['realized_result_cents'] >= 0 ? 'text-success' : 'text-danger' ?>">
                 <?= e(money_from_cents((int) $summary['realized_result_cents'])) ?>
             </div>
             <div class="small text-muted mt-1">
@@ -45,8 +45,8 @@
 </div>
 
 <!-- Filtros -->
-<div class="xp-card mb-4">
-    <div class="xp-card-body">
+<div class="cx-card mb-4">
+    <div class="cx-card-body">
         <form method="get" action="<?= e(url('/finance')) ?>" class="row g-2 align-items-end">
             <div class="col-12 col-md-3">
                 <label class="form-label small fw-semibold">Categoria</label>
@@ -90,10 +90,10 @@
 </div>
 
 <!-- Tabela Ledger -->
-<div class="xp-card">
+<div class="cx-card">
     <div class="table-responsive">
         <?php if (empty($transactions)): ?>
-            <div class="xp-empty-state"><i class="bi bi-journal-text"></i>Nenhuma movimentação encontrada. Comece registrando o Capital Inicial.</div>
+            <div class="cx-empty-state"><i class="bi bi-journal-text"></i>Nenhuma movimentação encontrada. Comece registrando o Capital Inicial.</div>
         <?php else: ?>
             <table class="table table-hover mb-0 small">
                 <thead>

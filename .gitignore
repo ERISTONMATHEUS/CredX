@@ -1,7 +1,16 @@
 /config/env.php
+/config/env.*.php
+!/config/env.example.php
+credx-env.php
+.env*
+*.sql.gz
+*.pem
+*.key
 /storage/logs/*.log
 /storage/contracts/*.pdf
 /storage/cache/*
+/storage/backups/*
+!/storage/backups/.gitkeep
 /public/uploads/*
 !/storage/logs/.gitkeep
 !/storage/contracts/.gitkeep
@@ -9,3 +18,5 @@
 !/public/uploads/.gitkeep
 .DS_Store
 Thumbs.db
+*.eml
+!/tests/fixtures/pagbank_pix_ficticio.eml

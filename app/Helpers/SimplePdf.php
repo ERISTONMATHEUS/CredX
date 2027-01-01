@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Helpers;
 
 /**
- * Gerador PDF 1.4 puro em PHP (zero dependências externas / compatível com ProFreeHost).
+ * Gerador PDF 1.4 puro em PHP (zero dependências externas / não exige Composer no servidor).
  * Suporta múltiplas páginas A4, textos com quebra automática de linha, tabelas e rodapé paginado.
  */
 final class SimplePdf

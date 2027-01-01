@@ -88,7 +88,7 @@ final class LoanController extends BaseController
 
             json_response(['ok' => true, 'simulation' => $sim]);
         } catch (\Throwable $e) {
-            json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            json_response(['ok' => false, 'error' => safe_error($e)], 422);
         }
     }
 
@@ -136,7 +136,7 @@ final class LoanController extends BaseController
             flash('success', 'Operação registrada com sucesso! Siga as etapas de formalização e liberação.');
             redirect('/loans/' . $loanId);
         } catch (\Throwable $e) {
-            flash('danger', 'Erro ao registrar empréstimo: ' . $e->getMessage());
+            flash('danger', 'Erro ao registrar empréstimo: ' . safe_error($e));
             redirect('/loans/create');
         }
     }
@@ -200,7 +200,7 @@ final class LoanController extends BaseController
             LoanModel::approve((int) $id);
             flash('success', 'Empréstimo aprovado e parcelas geradas.');
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
         }
         redirect('/loans/' . (int) $id);
     }
@@ -211,7 +211,7 @@ final class LoanController extends BaseController
             LoanModel::formalize((int) $id);
             flash('success', 'Contrato gerado e operação formalizada! Agora você pode registrar a liberação do dinheiro.');
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
         }
         redirect('/loans/' . (int) $id);
     }
@@ -226,7 +226,7 @@ final class LoanController extends BaseController
             );
             flash('success', 'Liberação financeira registrada no caixa e contrato ativado.');
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
         }
         redirect('/loans/' . (int) $id);
     }
@@ -238,7 +238,7 @@ final class LoanController extends BaseController
             flash('success', 'Nova versão de contrato gerada com sucesso.');
             redirect('/contracts/' . $contractId);
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
             redirect('/loans/' . (int) $id);
         }
     }
@@ -268,7 +268,7 @@ final class LoanController extends BaseController
             ];
             json_response(['ok' => true, 'quote' => $quote]);
         } catch (\Throwable $e) {
-            json_response(['ok' => false, 'error' => $e->getMessage()], 422);
+            json_response(['ok' => false, 'error' => safe_error($e)], 422);
         }
     }
 
@@ -284,7 +284,7 @@ final class LoanController extends BaseController
             PaymentService::executeEarlyPayoff((int) $id, $discountRate, $method, $paymentDate, $refCode, $notes);
             flash('success', 'Quitação antecipada confirmada e empréstimo finalizado com sucesso.');
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
         }
         redirect('/loans/' . (int) $id);
     }
@@ -330,7 +330,7 @@ final class LoanController extends BaseController
             flash('success', 'Renegociação concluída! Histórico anterior preservado e novo contrato ativado.');
             redirect('/loans/' . $newLoanId);
         } catch (\Throwable $e) {
-            flash('danger', 'Erro na renegociação: ' . $e->getMessage());
+            flash('danger', 'Erro na renegociação: ' . safe_error($e));
             redirect('/loans/' . (int) $id . '/renegotiate');
         }
     }
@@ -341,7 +341,7 @@ final class LoanController extends BaseController
             LoanModel::cancel((int) $id, (string) ($_POST['reason'] ?? ''));
             flash('success', 'Empréstimo cancelado.');
         } catch (\Throwable $e) {
-            flash('danger', $e->getMessage());
+            flash('danger', safe_error($e));
         }
         redirect('/loans/' . (int) $id);
     }

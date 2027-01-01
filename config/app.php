@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 
-$envFile = __DIR__ . '/env.php';
-$env = is_file($envFile) ? require $envFile : [];
+require_once __DIR__ . '/load_env.php';
+$env = credx_env();
 
 if (!is_array($env)) {
     $env = [];
@@ -12,7 +12,7 @@ $appEnv = $env['app'] ?? [];
 
 return [
     'name'        => $appEnv['name'] ?? 'CredX',
-    'version'     => '1.0.0',
+    'version'     => '1.2.0',
     'env'         => $appEnv['env'] ?? 'production',
     'debug'       => (bool) ($appEnv['debug'] ?? false),
     'url'         => rtrim((string) ($appEnv['url'] ?? ''), '/'),

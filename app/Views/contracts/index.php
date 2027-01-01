@@ -5,8 +5,8 @@
     </div>
 </div>
 
-<div class="xp-card mb-4">
-    <div class="xp-card-body">
+<div class="cx-card mb-4">
+    <div class="cx-card-body">
         <form method="get" action="<?= e(url('/contracts')) ?>" class="row g-2">
             <div class="col-12 col-md-10">
                 <input type="text" name="q" class="form-control" value="<?= e($search) ?>" placeholder="Buscar por código do contrato, empréstimo ou cliente...">
@@ -18,10 +18,10 @@
     </div>
 </div>
 
-<div class="xp-card">
+<div class="cx-card">
     <div class="table-responsive">
         <?php if (empty($contracts)): ?>
-            <div class="xp-empty-state"><i class="bi bi-file-earmark-text"></i>Nenhum contrato gerado ainda. Os contratos são gerados a partir de cada empréstimo.</div>
+            <div class="cx-empty-state"><i class="bi bi-file-earmark-text"></i>Nenhum contrato gerado ainda. Os contratos são gerados a partir de cada empréstimo.</div>
         <?php else: ?>
             <table class="table table-hover mb-0 small">
                 <thead>

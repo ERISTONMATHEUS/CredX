@@ -7,8 +7,8 @@
 
 <div class="row g-4">
     <div class="col-12 col-lg-8">
-        <div class="xp-card">
-            <div class="xp-card-header fw-bold">Usuários Cadastrados</div>
+        <div class="cx-card">
+            <div class="cx-card-header fw-bold">Usuários Cadastrados</div>
             <div class="table-responsive">
                 <table class="table table-hover mb-0 small">
                     <thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Status</th><th>Último Login</th><th class="text-end">Editar</th></tr></thead>
@@ -44,7 +44,7 @@
                                                         <option value="inactive" <?= $u['status'] === 'inactive' ? 'selected' : '' ?>>Inativo</option>
                                                     </select>
                                                 </div>
-                                                <div class="mb-0"><label class="form-label small fw-semibold">Nova Senha (deixe vazio para manter)</label><input type="password" name="new_password" minlength="8" class="form-control"></div>
+                                                <div class="mb-0"><label class="form-label small fw-semibold">Nova Senha (deixe vazio para manter)</label><input type="password" name="new_password" minlength="12" class="form-control"></div>
                                             </div>
                                             <div class="modal-footer">
                                                 <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
@@ -63,14 +63,14 @@
     </div>
 
     <div class="col-12 col-lg-4">
-        <div class="xp-card">
-            <div class="xp-card-header fw-bold">Adicionar Novo Usuário</div>
-            <div class="xp-card-body">
+        <div class="cx-card">
+            <div class="cx-card-header fw-bold">Adicionar Novo Usuário</div>
+            <div class="cx-card-body">
                 <form method="post" action="<?= e(url('/users/store')) ?>" data-loading>
                     <?= csrf_field() ?>
                     <div class="mb-2"><label class="form-label small fw-semibold">Nome *</label><input type="text" name="name" class="form-control" required></div>
                     <div class="mb-2"><label class="form-label small fw-semibold">E-mail *</label><input type="email" name="email" class="form-control" required></div>
-                    <div class="mb-2"><label class="form-label small fw-semibold">Senha (mín. 8) *</label><input type="password" name="password" minlength="8" class="form-control" required></div>
+                    <div class="mb-2"><label class="form-label small fw-semibold">Senha (mín. 12) *</label><input type="password" name="password" minlength="12" class="form-control" required></div>
                     <div class="mb-3">
                         <label class="form-label small fw-semibold">Perfil</label>
                         <select name="role" class="form-select">

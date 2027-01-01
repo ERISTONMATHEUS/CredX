@@ -11,16 +11,16 @@
 
 <div class="row g-4">
     <div class="col-12 col-lg-8">
-        <div class="xp-card">
-            <div class="xp-card-body">
+        <div class="cx-card">
+            <div class="cx-card-body">
                 <?= $contract['rendered_html'] ?>
             </div>
         </div>
     </div>
     <div class="col-12 col-lg-4">
-        <div class="xp-card mb-3">
-            <div class="xp-card-header fw-bold">Status de Assinatura Eletrônica</div>
-            <div class="xp-card-body small">
+        <div class="cx-card mb-3">
+            <div class="cx-card-header fw-bold">Status de Assinatura Eletrônica</div>
+            <div class="cx-card-body small">
                 <p class="mb-2">
                     Situação atual:
                     <?php if ($contract['signature_status'] === 'signed'): ?>
@@ -35,9 +35,9 @@
             </div>
         </div>
 
-        <div class="xp-card">
-            <div class="xp-card-header fw-bold">Gerar Nova Versão com Cláusulas Editadas</div>
-            <div class="xp-card-body">
+        <div class="cx-card">
+            <div class="cx-card-header fw-bold">Gerar Nova Versão com Cláusulas Editadas</div>
+            <div class="cx-card-body">
                 <form method="post" action="<?= e(url('/loans/' . $contract['loan_id'] . '/contracts/regenerate')) ?>" data-loading>
                     <?= csrf_field() ?>
                     <label class="form-label small fw-semibold">Cláusulas (uma por linha)</label>

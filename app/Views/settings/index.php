@@ -9,9 +9,9 @@
     <?= csrf_field() ?>
     <div class="row g-4">
         <div class="col-12 col-lg-6">
-            <div class="xp-card h-100">
-                <div class="xp-card-header fw-bold">Dados da Operação / Credor</div>
-                <div class="xp-card-body">
+            <div class="cx-card h-100">
+                <div class="cx-card-header fw-bold">Dados da Operação / Credor</div>
+                <div class="cx-card-body">
                     <div class="mb-3"><label class="form-label small fw-semibold">Nome / Razão Social</label><input type="text" name="company_name" class="form-control" value="<?= e($settings['company_name'] ?? '') ?>"></div>
                     <div class="mb-3"><label class="form-label small fw-semibold">CPF / CNPJ</label><input type="text" name="company_document" class="form-control" value="<?= e($settings['company_document'] ?? '') ?>"></div>
                     <div class="mb-3"><label class="form-label small fw-semibold">Cidade / UF (Foro)</label><input type="text" name="company_city" class="form-control" value="<?= e($settings['company_city'] ?? '') ?>"></div>
@@ -22,9 +22,9 @@
         </div>
 
         <div class="col-12 col-lg-6">
-            <div class="xp-card mb-4">
-                <div class="xp-card-header fw-bold">Sugestões Padrão para Novos Contratos (Editáveis por Operação)</div>
-                <div class="xp-card-body">
+            <div class="cx-card mb-4">
+                <div class="cx-card-header fw-bold">Sugestões Padrão para Novos Contratos (Editáveis por Operação)</div>
+                <div class="cx-card-body">
                     <div class="row g-3">
                         <div class="col-4"><label class="form-label small fw-semibold">Multa Atraso (%)</label><input type="number" step="0.0001" name="default_late_fee_rate" class="form-control" value="<?= e($settings['default_late_fee_rate'] ?? '0.0000') ?>"></div>
                         <div class="col-4"><label class="form-label small fw-semibold">Mora ao Dia (%)</label><input type="number" step="0.0001" name="default_daily_mora_rate" class="form-control" value="<?= e($settings['default_daily_mora_rate'] ?? '0.0000') ?>"></div>
@@ -33,9 +33,9 @@
                 </div>
             </div>
 
-            <div class="xp-card">
-                <div class="xp-card-header fw-bold">Expansões Futuras (WhatsApp e Assinatura Eletrônica)</div>
-                <div class="xp-card-body">
+            <div class="cx-card">
+                <div class="cx-card-header fw-bold">Expansões Futuras (WhatsApp e Assinatura Eletrônica)</div>
+                <div class="cx-card-body">
                     <div class="row g-3">
                         <div class="col-6">
                             <label class="form-label small fw-semibold">Integração WhatsApp</label>
@@ -59,9 +59,9 @@
         </div>
 
         <div class="col-12">
-            <div class="xp-card">
-                <div class="xp-card-header fw-bold">Cláusulas Padrão dos Contratos (uma por linha)</div>
-                <div class="xp-card-body">
+            <div class="cx-card">
+                <div class="cx-card-header fw-bold">Cláusulas Padrão dos Contratos (uma por linha)</div>
+                <div class="cx-card-body">
                     <textarea name="contract_default_clauses_text" rows="7" class="form-control"><?= e($clausesText) ?></textarea>
                 </div>
             </div>
@@ -72,3 +72,14 @@
         <button type="submit" class="btn btn-primary px-4"><i class="bi bi-save me-1"></i>Salvar Configurações</button>
     </div>
 </form>
+
+<div class="cx-card mt-4">
+    <div class="cx-card-header fw-bold">Backup dos Dados</div>
+    <div class="cx-card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="text-muted small">Baixe uma cópia completa do banco e guarde fora do servidor. O arquivo contém dados pessoais dos clientes.</div>
+        <form method="post" action="<?= e(url('/settings/backup')) ?>">
+            <?= csrf_field() ?>
+            <button type="submit" class="btn btn-outline-primary"><i class="bi bi-download me-1"></i>Baixar backup</button>
+        </form>
+    </div>
+</div>

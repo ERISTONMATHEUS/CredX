@@ -1,5 +1,5 @@
 /* CredX Service Worker - Cache apenas de recursos estáticos seguros (NUNCA dados financeiros) */
-const CACHE_NAME = 'credx-static-v1.0.0';
+const CACHE_NAME = 'credx-static-v1.2.0';
 const STATIC_ASSETS = [
   './assets/css/credx.css',
   './assets/js/credx.js',

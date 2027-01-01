@@ -5,8 +5,8 @@
     </div>
 </div>
 
-<div class="xp-card mb-4">
-    <div class="xp-card-body">
+<div class="cx-card mb-4">
+    <div class="cx-card-body">
         <form method="get" action="<?= e(url('/audit')) ?>" class="row g-2 align-items-end">
             <div class="col-12 col-md-5">
                 <label class="form-label small fw-semibold">Ação</label>
@@ -33,10 +33,10 @@
     </div>
 </div>
 
-<div class="xp-card">
+<div class="cx-card">
     <div class="table-responsive">
         <?php if (empty($logs)): ?>
-            <div class="xp-empty-state"><i class="bi bi-shield-check"></i>Nenhum evento de auditoria registrado.</div>
+            <div class="cx-empty-state"><i class="bi bi-shield-check"></i>Nenhum evento de auditoria registrado.</div>
         <?php else: ?>
             <table class="table table-hover mb-0 small">
                 <thead>

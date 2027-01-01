@@ -16,37 +16,37 @@ $charts = $metrics['charts'];
 <!-- 3 Cartões Prioritários (Desktop: 3 colunas; Mobile: Em Caixa destaque + A Receber e Em Atraso separados) -->
 <div class="row g-3 mb-3">
     <div class="col-12 col-lg-4">
-        <div class="xp-kpi-card xp-kpi-green h-100">
+        <div class="cx-kpi-card cx-kpi-green h-100">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <div>
-                    <div class="xp-kpi-label">Em Caixa</div>
-                    <div class="xp-kpi-value mt-1"><?= e(money_from_cents((int) $c['in_cash_cents'])) ?></div>
+                    <div class="cx-kpi-label">Em Caixa</div>
+                    <div class="cx-kpi-value mt-1"><?= e(money_from_cents((int) $c['in_cash_cents'])) ?></div>
                 </div>
-                <span class="xp-kpi-icon"><i class="bi bi-wallet2"></i></span>
+                <span class="cx-kpi-icon"><i class="bi bi-wallet2"></i></span>
             </div>
             <div class="small text-muted">Dinheiro efetivamente disponível (entradas e saídas realizadas).</div>
         </div>
     </div>
     <div class="col-12 col-md-6 col-lg-4">
-        <div class="xp-kpi-card xp-kpi-yellow h-100">
+        <div class="cx-kpi-card cx-kpi-yellow h-100">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <div>
-                    <div class="xp-kpi-label">A Receber</div>
-                    <div class="xp-kpi-value mt-1"><?= e(money_from_cents((int) $c['to_receive_cents'])) ?></div>
+                    <div class="cx-kpi-label">A Receber</div>
+                    <div class="cx-kpi-value mt-1"><?= e(money_from_cents((int) $c['to_receive_cents'])) ?></div>
                 </div>
-                <span class="xp-kpi-icon"><i class="bi bi-hourglass-split"></i></span>
+                <span class="cx-kpi-icon"><i class="bi bi-hourglass-split"></i></span>
             </div>
             <div class="small text-muted">Parcelas futuras a vencer (já descontados pagamentos parciais).</div>
         </div>
     </div>
     <div class="col-12 col-md-6 col-lg-4">
-        <div class="xp-kpi-card xp-kpi-red h-100">
+        <div class="cx-kpi-card cx-kpi-red h-100">
             <div class="d-flex justify-content-between align-items-start mb-2">
                 <div>
-                    <div class="xp-kpi-label">Em Atraso (<?= (int) $c['overdue_count'] ?> <?= (int) $c['overdue_count'] === 1 ? 'parcela' : 'parcelas' ?>)</div>
-                    <div class="xp-kpi-value mt-1"><?= e(money_from_cents((int) $c['overdue_cents'])) ?></div>
+                    <div class="cx-kpi-label">Em Atraso (<?= (int) $c['overdue_count'] ?> <?= (int) $c['overdue_count'] === 1 ? 'parcela' : 'parcelas' ?>)</div>
+                    <div class="cx-kpi-value mt-1"><?= e(money_from_cents((int) $c['overdue_cents'])) ?></div>
                 </div>
-                <span class="xp-kpi-icon"><i class="bi bi-exclamation-triangle"></i></span>
+                <span class="cx-kpi-icon"><i class="bi bi-exclamation-triangle"></i></span>
             </div>
             <div class="small text-muted">Saldo pendente atualizado de parcelas vencidas.</div>
         </div>
@@ -56,50 +56,50 @@ $charts = $metrics['charts'];
 <!-- Segunda Área: Total Emprestado, Juros Recebidos e Resultado Financeiro (Desktop 3 cols, Mobile 2 cols) -->
 <div class="row g-3 mb-3">
     <div class="col-6 col-lg-4">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Total Emprestado</div>
-            <div class="xp-mini-stat-value text-primary"><?= e(money_from_cents((int) $c['total_lent_cents'])) ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Total Emprestado</div>
+            <div class="cx-mini-stat-value text-primary"><?= e(money_from_cents((int) $c['total_lent_cents'])) ?></div>
             <div class="small text-muted mt-1">Principal liberado</div>
         </div>
     </div>
     <div class="col-6 col-lg-4">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Juros Recebidos</div>
-            <div class="xp-mini-stat-value" style="color: var(--xp-green);"><?= e(money_from_cents((int) $c['interest_received_cents'])) ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Juros Recebidos</div>
+            <div class="cx-mini-stat-value" style="color: var(--cx-green);"><?= e(money_from_cents((int) $c['interest_received_cents'])) ?></div>
             <div class="small text-muted mt-1">+ Encargos: <?= e(money_from_cents((int) $c['charges_received_cents'])) ?></div>
         </div>
     </div>
     <div class="col-6 col-lg-4">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Resultado Financeiro</div>
-            <div class="xp-mini-stat-value <?= $c['financial_result_cents'] >= 0 ? 'text-success' : 'text-danger' ?>">
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Resultado Financeiro</div>
+            <div class="cx-mini-stat-value <?= $c['financial_result_cents'] >= 0 ? 'text-success' : 'text-danger' ?>">
                 <?= e(money_from_cents((int) $c['financial_result_cents'])) ?>
             </div>
             <div class="small text-muted mt-1">Juros + Encargos − Despesas</div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Principal Recuperado</div>
-            <div class="xp-mini-stat-value"><?= e(money_from_cents((int) $c['principal_recovered_cents'])) ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Principal Recuperado</div>
+            <div class="cx-mini-stat-value"><?= e(money_from_cents((int) $c['principal_recovered_cents'])) ?></div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Empréstimos Ativos</div>
-            <div class="xp-mini-stat-value"><?= (int) $c['active_loans_count'] ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Empréstimos Ativos</div>
+            <div class="cx-mini-stat-value"><?= (int) $c['active_loans_count'] ?></div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Clientes Cadastrados</div>
-            <div class="xp-mini-stat-value"><?= (int) $c['clients_count'] ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Clientes Cadastrados</div>
+            <div class="cx-mini-stat-value"><?= (int) $c['clients_count'] ?></div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="xp-mini-stat">
-            <div class="xp-mini-stat-label">Empréstimos Finalizados</div>
-            <div class="xp-mini-stat-value"><?= (int) $c['finished_loans_count'] ?></div>
+        <div class="cx-mini-stat">
+            <div class="cx-mini-stat-label">Empréstimos Finalizados</div>
+            <div class="cx-mini-stat-value"><?= (int) $c['finished_loans_count'] ?></div>
         </div>
     </div>
 </div>
@@ -107,21 +107,21 @@ $charts = $metrics['charts'];
 <!-- Gráficos -->
 <div class="row g-3 mb-4">
     <div class="col-12 col-lg-6">
-        <div class="xp-card h-100">
-            <div class="xp-card-header">
+        <div class="cx-card h-100">
+            <div class="cx-card-header">
                 <span class="fw-bold"><i class="bi bi-bar-chart me-2 text-primary"></i>Recebimentos Mensais (Principal vs Juros/Encargos)</span>
             </div>
-            <div class="xp-card-body">
+            <div class="cx-card-body">
                 <canvas id="chartReceipts" height="190"></canvas>
             </div>
         </div>
     </div>
     <div class="col-12 col-lg-6">
-        <div class="xp-card h-100">
-            <div class="xp-card-header">
+        <div class="cx-card h-100">
+            <div class="cx-card-header">
                 <span class="fw-bold"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Evolução Financeira (Liberações vs Resultado)</span>
             </div>
-            <div class="xp-card-body">
+            <div class="cx-card-body">
                 <canvas id="chartEvolution" height="190"></canvas>
             </div>
         </div>
@@ -132,14 +132,14 @@ $charts = $metrics['charts'];
 <div class="row g-3 mb-4">
     <!-- Parcelas Atrasadas -->
     <div class="col-12 col-lg-6">
-        <div class="xp-card h-100">
-            <div class="xp-card-header">
+        <div class="cx-card h-100">
+            <div class="cx-card-header">
                 <span class="fw-bold text-danger"><i class="bi bi-exclamation-circle me-2"></i>Parcelas Atrasadas</span>
                 <a href="<?= e(url('/installments?status=overdue')) ?>" class="btn btn-sm btn-outline-danger">Ver todas</a>
             </div>
             <div class="table-responsive">
                 <?php if (empty($metrics['overdue_installments'])): ?>
-                    <div class="xp-empty-state"><i class="bi bi-check-circle text-success"></i>Nenhuma parcela em atraso no momento.</div>
+                    <div class="cx-empty-state"><i class="bi bi-check-circle text-success"></i>Nenhuma parcela em atraso no momento.</div>
                 <?php else: ?>
                     <table class="table table-hover mb-0 small">
                         <thead><tr><th>Cliente</th><th>Parc.</th><th>Venc.</th><th>Atraso</th><th class="text-end">Atualizado</th><th></th></tr></thead>
@@ -163,14 +163,14 @@ $charts = $metrics['charts'];
 
     <!-- Próximos Vencimentos -->
     <div class="col-12 col-lg-6">
-        <div class="xp-card h-100">
-            <div class="xp-card-header">
+        <div class="cx-card h-100">
+            <div class="cx-card-header">
                 <span class="fw-bold"><i class="bi bi-calendar-event me-2 text-warning"></i>Próximos Vencimentos</span>
                 <a href="<?= e(url('/installments?status=upcoming')) ?>" class="btn btn-sm btn-outline-secondary">Ver todos</a>
             </div>
             <div class="table-responsive">
                 <?php if (empty($metrics['upcoming_installments'])): ?>
-                    <div class="xp-empty-state"><i class="bi bi-calendar-x"></i>Nenhuma parcela futura em aberto.</div>
+                    <div class="cx-empty-state"><i class="bi bi-calendar-x"></i>Nenhuma parcela futura em aberto.</div>
                 <?php else: ?>
                     <table class="table table-hover mb-0 small">
                         <thead><tr><th>Cliente</th><th>Parc.</th><th>Vencimento</th><th class="text-end">Saldo</th><th></th></tr></thead>
@@ -195,14 +195,14 @@ $charts = $metrics['charts'];
 <!-- Resumo de Empréstimos Ativos e Atividades Recentes -->
 <div class="row g-3">
     <div class="col-12 col-lg-6">
-        <div class="xp-card h-100">
-            <div class="xp-card-header">
+        <div class="cx-card h-100">
+            <div class="cx-card-header">
                 <span class="fw-bold"><i class="bi bi-briefcase me-2 text-primary"></i>Empréstimos Ativos</span>
                 <a href="<?= e(url('/loans?status=active')) ?>" class="btn btn-sm btn-outline-secondary">Todos</a>
             </div>
             <div class="table-responsive">
                 <?php if (empty($metrics['active_loans'])): ?>
-                    <div class="xp-empty-state"><i class="bi bi-cash-stack"></i>Nenhum empréstimo ativo no momento.</div>
+                    <div class="cx-empty-state"><i class="bi bi-cash-stack"></i>Nenhum empréstimo ativo no momento.</div>
                 <?php else: ?>
                     <table class="table table-hover mb-0 small">
                         <thead><tr><th>Contrato</th><th>Cliente</th><th>Progresso</th><th class="text-end">Principal</th></tr></thead>
@@ -223,14 +223,14 @@ $charts = $metrics['charts'];
     </div>
 
     <div class="col-12 col-lg-6">
-        <div class="xp-card h-100">
-            <div class="xp-card-header">
+        <div class="cx-card h-100">
+            <div class="cx-card-header">
                 <span class="fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i>Atividades Recentes no Caixa</span>
                 <a href="<?= e(url('/finance')) ?>" class="btn btn-sm btn-outline-secondary">Extrato</a>
             </div>
             <div class="table-responsive">
                 <?php if (empty($metrics['recent_transactions'])): ?>
-                    <div class="xp-empty-state"><i class="bi bi-journal-text"></i>Nenhuma movimentação registrada ainda.</div>
+                    <div class="cx-empty-state"><i class="bi bi-journal-text"></i>Nenhuma movimentação registrada ainda.</div>
                 <?php else: ?>
                     <table class="table table-hover mb-0 small">
                         <thead><tr><th>Categoria</th><th>Descrição</th><th class="text-end">Valor</th></tr></thead>

@@ -3,12 +3,15 @@ declare(strict_types=1);
 
 use App\Controllers\AuditController;
 use App\Controllers\AuthController;
+use App\Controllers\ChargeController;
 use App\Controllers\ClientController;
 use App\Controllers\ContractController;
 use App\Controllers\DashboardController;
+use App\Controllers\EmailReaderController;
 use App\Controllers\FinanceController;
 use App\Controllers\InstallmentController;
 use App\Controllers\LoanController;
+use App\Controllers\PagBankWebhookController;
 use App\Controllers\ReportController;
 use App\Controllers\SettingController;
 use App\Controllers\UserController;
@@ -67,6 +70,22 @@ return static function (Router $router): void {
     $router->get('/contracts/{id}/pdf', [ContractController::class, 'downloadPdf'], ['auth']);
     $router->post('/loans/{id}/contracts/regenerate', [ContractController::class, 'regenerate'], ['auth', 'csrf']);
 
+    // Cobranças (CRX) e Leitor de E-mails do PagBank
+    $router->get('/charges', [ChargeController::class, 'index'], ['auth']);
+    $router->post('/charges/store', [ChargeController::class, 'store'], ['auth', 'csrf']);
+    $router->get('/charges/emails', [EmailReaderController::class, 'index'], ['auth', 'role:admin,manager']);
+    $router->post('/charges/emails/fetch-ticket', [EmailReaderController::class, 'fetchTicket'], ['auth', 'csrf', 'role:admin']);
+    $router->post('/charges/emails/import', [EmailReaderController::class, 'import'], ['auth', 'csrf', 'role:admin']);
+    $router->get('/charges/emails/{id}', [EmailReaderController::class, 'show'], ['auth', 'role:admin,manager']);
+    $router->post('/charges/emails/{id}/confirm', [EmailReaderController::class, 'confirm'], ['auth', 'csrf', 'role:admin']);
+    $router->post('/charges/emails/{id}/reject', [EmailReaderController::class, 'reject'], ['auth', 'csrf', 'role:admin']);
+    $router->post('/charges/emails/{id}/reassess', [EmailReaderController::class, 'reassess'], ['auth', 'csrf', 'role:admin']);
+    $router->post('/charges/emails/{id}/associate', [EmailReaderController::class, 'associate'], ['auth', 'csrf', 'role:admin']);
+    $router->post('/charges/{id}/link', [ChargeController::class, 'link'], ['auth', 'csrf']);
+    $router->post('/charges/{id}/cancel', [ChargeController::class, 'cancel'], ['auth', 'csrf']);
+    // Sem sessão: autenticado por assinatura HMAC no próprio controller
+    $router->post('/api/pagbank/email-notifications', [PagBankWebhookController::class, 'receive']);
+
     // Relatórios
     $router->get('/reports', [ReportController::class, 'index'], ['auth']);
 
@@ -78,6 +97,7 @@ return static function (Router $router): void {
     // Configurações
     $router->get('/settings', [SettingController::class, 'index'], ['auth', 'role:admin']);
     $router->post('/settings/update', [SettingController::class, 'update'], ['auth', 'csrf', 'role:admin']);
+    $router->post('/settings/backup', [SettingController::class, 'backup'], ['auth', 'csrf', 'role:admin']);
 
     // Auditoria
     $router->get('/audit', [AuditController::class, 'index'], ['auth', 'role:admin,manager']);

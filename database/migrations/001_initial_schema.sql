@@ -1,6 +1,6 @@
 -- ============================================================================
 -- CredX ERP Financeiro - Migração 001: Schema Relacional Inicial
--- Compatível com MySQL 8.0+ e MariaDB 10.4+/11.4+ (ProFreeHost / phpMyAdmin)
+-- Compatível com MySQL 8.0+ e MariaDB 10.4+/11.4+ (importação pelo phpMyAdmin)
 -- Todos os valores monetários são armazenados em CENTAVOS (BIGINT).
 -- ============================================================================
 

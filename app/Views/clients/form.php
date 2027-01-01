@@ -9,8 +9,8 @@ $v = static fn(string $k, string $def = ''): string => e((string) old($k, $clien
     <a href="<?= e(url('/clients')) ?>" class="btn btn-outline-secondary btn-sm">Voltar</a>
 </div>
 
-<div class="xp-card">
-    <div class="xp-card-body">
+<div class="cx-card">
+    <div class="cx-card-body">
         <form method="post" action="<?= e($action) ?>" data-loading>
             <?= csrf_field() ?>
             <div class="row g-3">

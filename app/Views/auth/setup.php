@@ -3,6 +3,13 @@
 
 <form method="post" action="<?= e(url('/setup')) ?>" data-loading>
     <?= csrf_field() ?>
+    <?php if (app_config('env') !== 'local'): ?>
+    <div class="mb-3">
+        <label class="form-label fw-semibold small">Chave de instalação</label>
+        <input type="password" name="setup_key" class="form-control" autocomplete="off" required>
+        <div class="form-text">É o valor de <code>setup_key</code> no arquivo de configuração.</div>
+    </div>
+    <?php endif; ?>
     <div class="mb-3">
         <label class="form-label fw-semibold small">Nome da Empresa / Operação</label>
         <input type="text" name="company_name" class="form-control" value="<?= e(old('company_name', 'CredX Gestão Financeira')) ?>" required>
@@ -17,12 +24,12 @@
     </div>
     <div class="row g-2 mb-3">
         <div class="col-6">
-            <label class="form-label fw-semibold small">Senha (mín. 8)</label>
-            <input type="password" name="password" class="form-control" minlength="8" required>
+            <label class="form-label fw-semibold small">Senha (mín. 12)</label>
+            <input type="password" name="password" class="form-control" minlength="12" required>
         </div>
         <div class="col-6">
             <label class="form-label fw-semibold small">Confirmar Senha</label>
-            <input type="password" name="password_confirmation" class="form-control" minlength="8" required>
+            <input type="password" name="password_confirmation" class="form-control" minlength="12" required>
         </div>
     </div>
     <div class="mb-4">

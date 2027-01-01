@@ -23,62 +23,64 @@ $isNavActive = static fn(string $prefix): string => ($prefix === '/dashboard' &&
     <link rel="manifest" href="<?= e(asset('manifest.json')) ?>">
     <link rel="icon" type="image/svg+xml" href="<?= e(asset('assets/images/icon.svg')) ?>">
     <link rel="apple-touch-icon" href="<?= e(asset('assets/images/icon-192.png')) ?>">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="<?= e(asset('assets/css/credx.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/vendor/inter.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/vendor/bootstrap.min.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/vendor/bootstrap-icons.min.css')) ?>">
+    <link rel="stylesheet" href="<?= e(asset('assets/css/credx.css') . '?v=' . app_config('version')) ?>">
 </head>
 <body>
-<div class="xp-wrapper">
+<div class="cx-wrapper">
     <!-- Sidebar Desktop -->
-    <aside class="xp-sidebar">
-        <div class="xp-brand">
-            <span class="xp-brand-logo">CX</span>
+    <aside class="cx-sidebar">
+        <div class="cx-brand">
+            <span class="cx-brand-logo">CX</span>
             <div>
                 <div class="fw-bold text-dark lh-1">CredX</div>
                 <small class="text-muted" style="font-size: 0.72rem;">ERP de Empréstimos</small>
             </div>
         </div>
-        <nav class="xp-nav">
-            <div class="xp-nav-section">Principal</div>
-            <a class="xp-nav-link <?= $isNavActive('/dashboard') ?>" href="<?= e(url('/dashboard')) ?>">
+        <nav class="cx-nav">
+            <div class="cx-nav-section">Principal</div>
+            <a class="cx-nav-link <?= $isNavActive('/dashboard') ?>" href="<?= e(url('/dashboard')) ?>">
                 <i class="bi bi-speedometer2"></i><span>Dashboard</span>
             </a>
 
-            <div class="xp-nav-section">Operação</div>
-            <a class="xp-nav-link <?= $isNavActive('/clients') ?>" href="<?= e(url('/clients')) ?>">
+            <div class="cx-nav-section">Operação</div>
+            <a class="cx-nav-link <?= $isNavActive('/clients') ?>" href="<?= e(url('/clients')) ?>">
                 <i class="bi bi-people"></i><span>Clientes</span>
             </a>
-            <a class="xp-nav-link <?= $isNavActive('/loans') ?>" href="<?= e(url('/loans')) ?>">
+            <a class="cx-nav-link <?= $isNavActive('/loans') ?>" href="<?= e(url('/loans')) ?>">
                 <i class="bi bi-cash-coin"></i><span>Empréstimos</span>
             </a>
-            <a class="xp-nav-link <?= $isNavActive('/installments') ?>" href="<?= e(url('/installments')) ?>">
+            <a class="cx-nav-link <?= $isNavActive('/installments') ?>" href="<?= e(url('/installments')) ?>">
                 <i class="bi bi-calendar2-check"></i><span>Parcelas e Recebimentos</span>
             </a>
-            <a class="xp-nav-link <?= $isNavActive('/contracts') ?>" href="<?= e(url('/contracts')) ?>">
+            <a class="cx-nav-link <?= $isNavActive('/charges') ?>" href="<?= e(url('/charges')) ?>">
+                <i class="bi bi-receipt"></i><span>Cobranças</span>
+            </a>
+            <a class="cx-nav-link <?= $isNavActive('/contracts') ?>" href="<?= e(url('/contracts')) ?>">
                 <i class="bi bi-file-earmark-text"></i><span>Contratos</span>
             </a>
 
-            <div class="xp-nav-section">Gestão Financeira</div>
-            <a class="xp-nav-link <?= $isNavActive('/finance') ?>" href="<?= e(url('/finance')) ?>">
+            <div class="cx-nav-section">Gestão Financeira</div>
+            <a class="cx-nav-link <?= $isNavActive('/finance') ?>" href="<?= e(url('/finance')) ?>">
                 <i class="bi bi-bank"></i><span>Financeiro &amp; Caixa</span>
             </a>
-            <a class="xp-nav-link <?= $isNavActive('/reports') ?>" href="<?= e(url('/reports')) ?>">
+            <a class="cx-nav-link <?= $isNavActive('/reports') ?>" href="<?= e(url('/reports')) ?>">
                 <i class="bi bi-bar-chart-line"></i><span>Relatórios</span>
             </a>
 
             <?php if (($user['role'] ?? '') === 'admin' || ($user['role'] ?? '') === 'manager'): ?>
-            <div class="xp-nav-section">Administração</div>
-            <a class="xp-nav-link <?= $isNavActive('/audit') ?>" href="<?= e(url('/audit')) ?>">
+            <div class="cx-nav-section">Administração</div>
+            <a class="cx-nav-link <?= $isNavActive('/audit') ?>" href="<?= e(url('/audit')) ?>">
                 <i class="bi bi-shield-check"></i><span>Auditoria</span>
             </a>
             <?php endif; ?>
             <?php if (($user['role'] ?? '') === 'admin'): ?>
-            <a class="xp-nav-link <?= $isNavActive('/users') ?>" href="<?= e(url('/users')) ?>">
+            <a class="cx-nav-link <?= $isNavActive('/users') ?>" href="<?= e(url('/users')) ?>">
                 <i class="bi bi-person-badge"></i><span>Usuários e Permissões</span>
             </a>
-            <a class="xp-nav-link <?= $isNavActive('/settings') ?>" href="<?= e(url('/settings')) ?>">
+            <a class="cx-nav-link <?= $isNavActive('/settings') ?>" href="<?= e(url('/settings')) ?>">
                 <i class="bi bi-sliders"></i><span>Configurações</span>
             </a>
             <?php endif; ?>
@@ -100,8 +102,8 @@ $isNavActive = static fn(string $prefix): string => ($prefix === '/dashboard' &&
     </aside>
 
     <!-- Main Area -->
-    <div class="xp-main">
-        <header class="xp-topbar">
+    <div class="cx-main">
+        <header class="cx-topbar">
             <div class="d-flex align-items-center gap-2">
                 <button class="btn btn-light border d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Menu">
                     <i class="bi bi-list fs-5"></i>
@@ -130,7 +132,7 @@ $isNavActive = static fn(string $prefix): string => ($prefix === '/dashboard' &&
             <button id="pwa-update-btn" type="button" class="btn btn-sm btn-primary">Atualizar agora</button>
         </div>
 
-        <main class="xp-content">
+        <main class="cx-content">
             <?php foreach (get_flashes() as $f): ?>
                 <div class="alert alert-<?= e($f['type']) ?> alert-dismissible fade show shadow-sm" role="alert">
                     <?= e($f['message']) ?>
@@ -147,26 +149,27 @@ $isNavActive = static fn(string $prefix): string => ($prefix === '/dashboard' &&
 <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
     <div class="offcanvas-header border-bottom">
         <div class="d-flex align-items-center gap-2">
-            <span class="xp-brand-logo" style="width:32px;height:32px;font-size:0.9rem;">CX</span>
+            <span class="cx-brand-logo" style="width:32px;height:32px;font-size:0.9rem;">CX</span>
             <strong class="text-dark">CredX ERP</strong>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fechar"></button>
     </div>
     <div class="offcanvas-body d-flex flex-column justify-content-between p-3">
         <div class="d-grid gap-1">
-            <a class="xp-nav-link <?= $isNavActive('/dashboard') ?>" href="<?= e(url('/dashboard')) ?>"><i class="bi bi-speedometer2"></i>Dashboard</a>
-            <a class="xp-nav-link <?= $isNavActive('/clients') ?>" href="<?= e(url('/clients')) ?>"><i class="bi bi-people"></i>Clientes</a>
-            <a class="xp-nav-link <?= $isNavActive('/loans') ?>" href="<?= e(url('/loans')) ?>"><i class="bi bi-cash-coin"></i>Empréstimos</a>
-            <a class="xp-nav-link <?= $isNavActive('/installments') ?>" href="<?= e(url('/installments')) ?>"><i class="bi bi-calendar2-check"></i>Parcelas e Recebimentos</a>
-            <a class="xp-nav-link <?= $isNavActive('/finance') ?>" href="<?= e(url('/finance')) ?>"><i class="bi bi-bank"></i>Financeiro &amp; Caixa</a>
-            <a class="xp-nav-link <?= $isNavActive('/contracts') ?>" href="<?= e(url('/contracts')) ?>"><i class="bi bi-file-earmark-text"></i>Contratos</a>
-            <a class="xp-nav-link <?= $isNavActive('/reports') ?>" href="<?= e(url('/reports')) ?>"><i class="bi bi-bar-chart-line"></i>Relatórios</a>
+            <a class="cx-nav-link <?= $isNavActive('/dashboard') ?>" href="<?= e(url('/dashboard')) ?>"><i class="bi bi-speedometer2"></i>Dashboard</a>
+            <a class="cx-nav-link <?= $isNavActive('/clients') ?>" href="<?= e(url('/clients')) ?>"><i class="bi bi-people"></i>Clientes</a>
+            <a class="cx-nav-link <?= $isNavActive('/loans') ?>" href="<?= e(url('/loans')) ?>"><i class="bi bi-cash-coin"></i>Empréstimos</a>
+            <a class="cx-nav-link <?= $isNavActive('/installments') ?>" href="<?= e(url('/installments')) ?>"><i class="bi bi-calendar2-check"></i>Parcelas e Recebimentos</a>
+            <a class="cx-nav-link <?= $isNavActive('/charges') ?>" href="<?= e(url('/charges')) ?>"><i class="bi bi-receipt"></i>Cobranças</a>
+            <a class="cx-nav-link <?= $isNavActive('/finance') ?>" href="<?= e(url('/finance')) ?>"><i class="bi bi-bank"></i>Financeiro &amp; Caixa</a>
+            <a class="cx-nav-link <?= $isNavActive('/contracts') ?>" href="<?= e(url('/contracts')) ?>"><i class="bi bi-file-earmark-text"></i>Contratos</a>
+            <a class="cx-nav-link <?= $isNavActive('/reports') ?>" href="<?= e(url('/reports')) ?>"><i class="bi bi-bar-chart-line"></i>Relatórios</a>
             <?php if (($user['role'] ?? '') === 'admin' || ($user['role'] ?? '') === 'manager'): ?>
-            <a class="xp-nav-link <?= $isNavActive('/audit') ?>" href="<?= e(url('/audit')) ?>"><i class="bi bi-shield-check"></i>Auditoria</a>
+            <a class="cx-nav-link <?= $isNavActive('/audit') ?>" href="<?= e(url('/audit')) ?>"><i class="bi bi-shield-check"></i>Auditoria</a>
             <?php endif; ?>
             <?php if (($user['role'] ?? '') === 'admin'): ?>
-            <a class="xp-nav-link <?= $isNavActive('/users') ?>" href="<?= e(url('/users')) ?>"><i class="bi bi-person-badge"></i>Usuários</a>
-            <a class="xp-nav-link <?= $isNavActive('/settings') ?>" href="<?= e(url('/settings')) ?>"><i class="bi bi-sliders"></i>Configurações</a>
+            <a class="cx-nav-link <?= $isNavActive('/users') ?>" href="<?= e(url('/users')) ?>"><i class="bi bi-person-badge"></i>Usuários</a>
+            <a class="cx-nav-link <?= $isNavActive('/settings') ?>" href="<?= e(url('/settings')) ?>"><i class="bi bi-sliders"></i>Configurações</a>
             <?php endif; ?>
         </div>
         <div class="border-top pt-3 mt-3">
@@ -180,7 +183,7 @@ $isNavActive = static fn(string $prefix): string => ($prefix === '/dashboard' &&
 </div>
 
 <!-- Mobile Bottom Quick Nav -->
-<nav class="xp-mobile-bottom-nav d-lg-none">
+<nav class="cx-mobile-bottom-nav d-lg-none">
     <a href="<?= e(url('/dashboard')) ?>" class="<?= $isNavActive('/dashboard') ?>"><i class="bi bi-speedometer2"></i>Painel</a>
     <a href="<?= e(url('/clients')) ?>" class="<?= $isNavActive('/clients') ?>"><i class="bi bi-people"></i>Clientes</a>
     <a href="<?= e(url('/loans')) ?>" class="<?= $isNavActive('/loans') ?>"><i class="bi bi-cash-coin"></i>Empréstimos</a>
@@ -191,9 +194,9 @@ $isNavActive = static fn(string $prefix): string => ($prefix === '/dashboard' &&
 <script>
     window.CREDX_SW_URL = <?= json_encode(asset('service-worker.js')) ?>;
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="<?= e(asset('assets/js/credx.js')) ?>"></script>
+<script src="<?= e(asset('assets/vendor/bootstrap.bundle.min.js')) ?>"></script>
+<script src="<?= e(asset('assets/vendor/chart.umd.js')) ?>"></script>
+<script src="<?= e(asset('assets/js/credx.js') . '?v=' . app_config('version')) ?>"></script>
 <?php if (!empty($extraScripts)): ?>
     <?= $extraScripts ?>
 <?php endif; ?>
